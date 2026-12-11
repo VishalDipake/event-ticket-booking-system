@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 
 import EventsPage from './EventsPage';
 import { eventApi } from '../services/eventApi';
+import { AuthContext } from '../context/AuthContext';
 
 vi.mock('../services/eventApi', () => ({ eventApi: { list: vi.fn(), search: vi.fn() } }));
 
@@ -24,7 +25,7 @@ describe('EventsPage', () => {
     vi.clearAllMocks();
   });
 
-  const renderPage = () => render(<MemoryRouter><EventsPage /></MemoryRouter>);
+  const renderPage = () => render(<AuthContext.Provider value={{ user: null, isLoading: false, error: null, logout: vi.fn() }}><MemoryRouter><EventsPage /></MemoryRouter></AuthContext.Provider>);
 
   it('shows a loading state then renders upcoming events returned by the API', async () => {
     eventApi.list.mockResolvedValueOnce({ data: { events: [event] } });
