@@ -1,3 +1,47 @@
-import PagePlaceholder from '../components/PagePlaceholder';
-function EventsPage() { return <PagePlaceholder title="Discover events" description="Upcoming event listings and search will be connected to the API in a later task." />; }
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import EventCard from '../components/EventCard';
+import EventFilters from '../components/EventFilters';
+import LoadingSpinner from '../components/LoadingSpinner';
+import RequestError from '../components/RequestError';
+import { eventApi } from '../services/eventApi';
+import { apiErrorMessage } from '../utils/apiErrorMessage';
+
+const emptyFilters = { name: '', venue: '', category: '', fromDate: '', toDate: '', minPrice: '', maxPrice: '' };
+
+function EventsPage() {
+  const [filters, setFilters] = useState(emptyFilters);
+  const [events, setEvents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const query = useMemo(() => Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== '')), [filters]);
+  const hasFilters = Object.keys(query).length > 0;
+
+  useEffect(() => {
+    const validationError = (query.fromDate && query.toDate && query.fromDate > query.toDate && 'To date must be on or after from date.')
+      || ((query.minPrice && Number(query.minPrice) < 0) || (query.maxPrice && Number(query.maxPrice) < 0) ? 'Ticket prices cannot be negative.' : null)
+      || (query.minPrice && query.maxPrice && Number(query.minPrice) > Number(query.maxPrice) ? 'Maximum price must be at least the minimum price.' : null);
+    if (validationError) { setError(validationError); setEvents([]); setIsLoading(false); return undefined; }
+
+    let isCurrent = true;
+    const fetchEvents = async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const response = hasFilters ? await eventApi.search(query) : await eventApi.list();
+        if (isCurrent) setEvents(response.data.events);
+      } catch (requestError) {
+        if (isCurrent) { setEvents([]); setError(apiErrorMessage(requestError)); }
+      } finally {
+        if (isCurrent) setIsLoading(false);
+      }
+    };
+    const timer = hasFilters ? setTimeout(fetchEvents, 350) : null;
+    if (!timer) fetchEvents();
+    return () => { isCurrent = false; if (timer) clearTimeout(timer); };
+  }, [hasFilters, query, retry]);
+
+  return <div className="space-y-6"><section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">Explore</p><h1 className="mt-1 text-3xl font-bold tracking-tight">Upcoming events</h1><p className="mt-2 text-slate-600">Find your next experience, then visit <Link className="font-semibold text-indigo-700" to="/bookings">My Bookings</Link> to manage reservations.</p></div></section><EventFilters disabled={isLoading} filters={filters} onChange={setFilters} onClear={() => setFilters(emptyFilters)} />{error && <div className="space-y-3"><RequestError message={error} /><button className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500" onClick={() => setRetry((value) => value + 1)} type="button">Retry</button></div>}{isLoading ? <LoadingSpinner label="Loading events" /> : !error && events.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-600">No upcoming events found.</div> : !error && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{events.map((event) => <EventCard event={event} key={event.id} />)}</div>}</div>;
+}
 export default EventsPage;
