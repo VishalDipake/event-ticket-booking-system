@@ -5,7 +5,9 @@ function safeEvent(event) {
     code: event.code,
     date: event.date,
     venue: event.venue,
+    category: event.category,
     description: event.description,
+    ticketPrice: event.ticketPrice,
     totalSeats: event.totalSeats,
     availableSeats: event.availableSeats,
   };

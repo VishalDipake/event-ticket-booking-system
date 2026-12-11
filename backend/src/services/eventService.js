@@ -36,6 +36,73 @@ async function listUpcomingEvents(search) {
   return Event.find(query).sort({ date: 1 });
 }
 
+function addRegexFilter(query, field, value) {
+  if (value) {
+    const escapedValue = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    query[field] = { $regex: escapedValue, $options: 'i' };
+  }
+}
+
+function parseDateFilter(value, field) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    throw new AppError(`${field} must be a valid date.`, 400);
+  }
+
+  return date;
+}
+
+function parsePriceFilter(value, field) {
+  const price = Number(value);
+
+  if (!Number.isFinite(price) || price < 0) {
+    throw new AppError(`${field} must be a non-negative number.`, 400);
+  }
+
+  return price;
+}
+
+async function searchUpcomingEvents(filters) {
+  const date = { $gte: new Date() };
+
+  if (filters.fromDate) {
+    const fromDate = parseDateFilter(filters.fromDate, 'fromDate');
+    date.$gte = fromDate > date.$gte ? fromDate : date.$gte;
+  }
+
+  if (filters.toDate) {
+    date.$lte = parseDateFilter(filters.toDate, 'toDate');
+  }
+
+  if (date.$lte && date.$lte < date.$gte) {
+    throw new AppError('toDate must be on or after fromDate.', 400);
+  }
+
+  const query = { date };
+  addRegexFilter(query, 'name', filters.name);
+  addRegexFilter(query, 'venue', filters.venue);
+  addRegexFilter(query, 'category', filters.category);
+
+  if (filters.minPrice || filters.maxPrice) {
+    query.ticketPrice = {};
+
+    if (filters.minPrice) {
+      query.ticketPrice.$gte = parsePriceFilter(filters.minPrice, 'minPrice');
+    }
+
+    if (filters.maxPrice) {
+      query.ticketPrice.$lte = parsePriceFilter(filters.maxPrice, 'maxPrice');
+    }
+
+    if (query.ticketPrice.$gte !== undefined && query.ticketPrice.$lte !== undefined && query.ticketPrice.$gte > query.ticketPrice.$lte) {
+      throw new AppError('maxPrice must be greater than or equal to minPrice.', 400);
+    }
+  }
+
+  return Event.find(query).sort({ date: 1 });
+}
+
 async function getEvent(id) {
   validateEventId(id);
   const event = await Event.findById(id);
@@ -89,4 +156,17 @@ async function deleteEvent(id) {
   }
 }
 
-module.exports = { createEvent, deleteEvent, getEvent, listUpcomingEvents, updateEvent };
+async function addSeats(id, seats) {
+  validateEventId(id);
+  const event = await Event.findById(id);
+
+  if (!event) {
+    throw eventNotFound();
+  }
+
+  event.totalSeats += seats;
+  event.availableSeats += seats;
+  return event.save();
+}
+
+module.exports = { addSeats, createEvent, deleteEvent, getEvent, listUpcomingEvents, searchUpcomingEvents, updateEvent };

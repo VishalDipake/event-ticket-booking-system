@@ -11,7 +11,9 @@ const eventSchema = new mongoose.Schema(
     code: { type: String, required: true, unique: true, trim: true, uppercase: true },
     date: { type: Date, required: true },
     venue: { type: String, required: true, trim: true },
+    category: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
+    ticketPrice: { type: Number, required: true, min: 0.01 },
     totalSeats: { type: Number, required: true, min: 1, validate: positiveInteger },
     availableSeats: {
       type: Number,

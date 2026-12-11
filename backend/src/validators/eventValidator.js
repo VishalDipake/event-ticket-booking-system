@@ -11,8 +11,12 @@ function isPositiveInteger(value) {
   return Number.isInteger(value) && value > 0;
 }
 
+function isPositivePrice(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
 function createEventError(event) {
-  for (const field of ['name', 'code', 'venue']) {
+  for (const field of ['name', 'code', 'venue', 'category']) {
     if (!isNonEmptyString(event[field])) {
       return `${field} is required.`;
     }
@@ -24,6 +28,10 @@ function createEventError(event) {
 
   if (event.description !== undefined && typeof event.description !== 'string') {
     return 'Description must be a string.';
+  }
+
+  if (!isPositivePrice(event.ticketPrice)) {
+    return 'Ticket price must be greater than zero.';
   }
 
   if (!isPositiveInteger(event.totalSeats) || !isPositiveInteger(event.availableSeats)) {
@@ -38,14 +46,14 @@ function createEventError(event) {
 }
 
 function updateEventError(event) {
-  const fields = ['name', 'code', 'date', 'venue', 'description', 'totalSeats', 'availableSeats'];
+  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'ticketPrice', 'totalSeats', 'availableSeats'];
   const updates = Object.fromEntries(Object.entries(event).filter(([key]) => fields.includes(key)));
 
   if (!Object.keys(updates).length) {
     return 'At least one event field is required.';
   }
 
-  for (const field of ['name', 'code', 'venue']) {
+  for (const field of ['name', 'code', 'venue', 'category']) {
     if (field in updates && !isNonEmptyString(updates[field])) {
       return `${field} must be a non-empty string.`;
     }
@@ -59,6 +67,10 @@ function updateEventError(event) {
     return 'Description must be a string.';
   }
 
+  if ('ticketPrice' in updates && !isPositivePrice(updates.ticketPrice)) {
+    return 'Ticket price must be greater than zero.';
+  }
+
   for (const field of ['totalSeats', 'availableSeats']) {
     if (field in updates && !isPositiveInteger(updates[field])) {
       return 'Seat counts must be positive integers.';
@@ -69,8 +81,12 @@ function updateEventError(event) {
 }
 
 function allowedEventFields(event) {
-  const fields = ['name', 'code', 'date', 'venue', 'description', 'totalSeats', 'availableSeats'];
+  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'ticketPrice', 'totalSeats', 'availableSeats'];
   return Object.fromEntries(Object.entries(event).filter(([key]) => fields.includes(key)));
 }
 
-module.exports = { allowedEventFields, createEventError, updateEventError };
+function addSeatsError(seats) {
+  return isPositiveInteger(seats) ? null : 'Seats must be a positive integer.';
+}
+
+module.exports = { addSeatsError, allowedEventFields, createEventError, updateEventError };
