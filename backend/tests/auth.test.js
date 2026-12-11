@@ -141,7 +141,13 @@ describe('authentication', () => {
     ['NotBearer token'],
     ['Bearer malformed-token'],
   ])('rejects missing or invalid JWTs', async (authorization) => {
-    const response = await request(app).get('/api/auth/me').set('Authorization', authorization);
+    const profileRequest = request(app).get('/api/auth/me');
+
+    if (authorization) {
+      profileRequest.set('Authorization', authorization);
+    }
+
+    const response = await profileRequest;
 
     expect(response.status).toBe(401);
   });
