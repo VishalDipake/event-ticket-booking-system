@@ -1,3 +1,11 @@
-# Frontend
+# Event Ticket Booking Frontend
 
-This directory is reserved for the React, Vite, and Tailwind CSS client to be added in a later task.
+```powershell
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` in `.env` to the backend API base URL, such as `http://localhost:3000/api`.
+
+Run `npm run build` to produce a production build.
