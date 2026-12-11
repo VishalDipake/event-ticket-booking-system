@@ -18,10 +18,10 @@ const eventSchema = new mongoose.Schema(
     availableSeats: {
       type: Number,
       required: true,
-      min: 1,
+      min: 0,
       validate: {
         validator(value) {
-          return Number.isInteger(value) && value <= this.totalSeats;
+          return Number.isInteger(value) && value >= 0 && value <= this.totalSeats;
         },
         message: 'Available seats must be a positive integer no greater than total seats.',
       },

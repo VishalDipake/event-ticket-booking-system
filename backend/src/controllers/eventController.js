@@ -3,6 +3,9 @@ const asyncHandler = require('../utils/asyncHandler');
 const safeEvent = require('../utils/safeEvent');
 const { addSeatsError, allowedEventFields, createEventError, updateEventError } = require('../validators/eventValidator');
 const eventService = require('../services/eventService');
+const bookingService = require('../services/bookingService');
+const { bookingTicketsError } = require('../validators/bookingValidator');
+const safeBooking = require('../utils/safeBooking');
 
 const createEvent = asyncHandler(async (request, response) => {
   const validationError = createEventError(request.body);
@@ -57,4 +60,19 @@ const addSeats = asyncHandler(async (request, response) => {
   response.status(200).json({ event: safeEvent(event) });
 });
 
-module.exports = { addSeats, createEvent, deleteEvent, getEvent, listEvents, searchEvents, updateEvent };
+const bookEvent = asyncHandler(async (request, response) => {
+  const validationError = bookingTicketsError(request.body.tickets);
+
+  if (validationError) {
+    throw new AppError(validationError, 400);
+  }
+
+  const booking = await bookingService.createBooking({
+    userId: request.user.id,
+    eventId: request.params.id,
+    tickets: request.body.tickets,
+  });
+  response.status(201).json({ booking: safeBooking(booking) });
+});
+
+module.exports = { addSeats, bookEvent, createEvent, deleteEvent, getEvent, listEvents, searchEvents, updateEvent };
