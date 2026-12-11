@@ -192,15 +192,15 @@ describe('event management', () => {
 
   it('searches name, code, and venue with case-insensitive partial matching', async () => {
     const token = await adminToken();
-    await createEvent(token, { code: 'ROCK-NIGHT', name: 'Rock Night', venue: 'Main Arena' });
+    await createEvent(token, { code: 'ROCK-2027', name: 'Rock Night', venue: 'Main Arena' });
     await createEvent(token, { code: 'COMEDY-2027', name: 'Comedy Hour', venue: 'Laugh Lounge' });
 
     const byName = await request(app).get('/api/events?search=ROcK');
     const byCode = await request(app).get('/api/events?search=2027');
     const byVenue = await request(app).get('/api/events?search=lounge');
 
-    expect(byName.body.events.map((event) => event.code)).toEqual(['ROCK-NIGHT']);
-    expect(byCode.body.events.map((event) => event.code)).toEqual(expect.arrayContaining(['ROCK-NIGHT', 'COMEDY-2027']));
+    expect(byName.body.events.map((event) => event.code)).toEqual(['ROCK-2027']);
+    expect(byCode.body.events.map((event) => event.code)).toEqual(expect.arrayContaining(['ROCK-2027', 'COMEDY-2027']));
     expect(byVenue.body.events.map((event) => event.code)).toEqual(['COMEDY-2027']);
   });
 

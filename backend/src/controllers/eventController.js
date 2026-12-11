@@ -1,0 +1,44 @@
+const AppError = require('../utils/AppError');
+const asyncHandler = require('../utils/asyncHandler');
+const safeEvent = require('../utils/safeEvent');
+const { allowedEventFields, createEventError, updateEventError } = require('../validators/eventValidator');
+const eventService = require('../services/eventService');
+
+const createEvent = asyncHandler(async (request, response) => {
+  const validationError = createEventError(request.body);
+
+  if (validationError) {
+    throw new AppError(validationError, 400);
+  }
+
+  const event = await eventService.createEvent(allowedEventFields(request.body));
+  response.status(201).json({ event: safeEvent(event) });
+});
+
+const listEvents = asyncHandler(async (request, response) => {
+  const events = await eventService.listUpcomingEvents(request.query.search);
+  response.status(200).json({ events: events.map(safeEvent) });
+});
+
+const getEvent = asyncHandler(async (request, response) => {
+  const event = await eventService.getEvent(request.params.id);
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const updateEvent = asyncHandler(async (request, response) => {
+  const validationError = updateEventError(request.body);
+
+  if (validationError) {
+    throw new AppError(validationError, 400);
+  }
+
+  const event = await eventService.updateEvent(request.params.id, allowedEventFields(request.body));
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const deleteEvent = asyncHandler(async (request, response) => {
+  await eventService.deleteEvent(request.params.id);
+  response.status(204).send();
+});
+
+module.exports = { createEvent, deleteEvent, getEvent, listEvents, updateEvent };
