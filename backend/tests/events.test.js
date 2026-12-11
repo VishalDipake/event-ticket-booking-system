@@ -14,7 +14,9 @@ const eventPayload = {
   code: 'JAZZ-2027',
   date: dayFromNow(30),
   venue: 'Riverside Hall',
+  category: 'Music',
   description: 'An evening of live jazz.',
+  ticketPrice: 49.99,
   totalSeats: 100,
   availableSeats: 100,
 };
@@ -73,9 +75,26 @@ describe('event management', () => {
       name: eventPayload.name,
       code: eventPayload.code,
       venue: eventPayload.venue,
+      category: eventPayload.category,
+      ticketPrice: eventPayload.ticketPrice,
       totalSeats: 100,
       availableSeats: 100,
     });
+  });
+
+  it('requires category and ticket price and preserves the event date-time', async () => {
+    const token = await adminToken();
+    const missingCategory = await createEvent(token, { category: undefined });
+    const missingTicketPrice = await createEvent(token, { ticketPrice: undefined });
+    const invalidTicketPrice = await createEvent(token, { ticketPrice: 0 });
+    const eventDateTime = dayFromNow(31);
+    const created = await createEvent(token, { code: 'DATETIME-2027', date: eventDateTime });
+
+    expect(missingCategory.status).toBe(400);
+    expect(missingTicketPrice.status).toBe(400);
+    expect(invalidTicketPrice.status).toBe(400);
+    expect(created.status).toBe(201);
+    expect(new Date(created.body.event.date).toISOString()).toBe(eventDateTime);
   });
 
   it('rejects normal users from creating, updating, and deleting events', async () => {
@@ -202,6 +221,88 @@ describe('event management', () => {
     expect(byName.body.events.map((event) => event.code)).toEqual(['ROCK-2027']);
     expect(byCode.body.events.map((event) => event.code)).toEqual(expect.arrayContaining(['ROCK-2027', 'COMEDY-2027']));
     expect(byVenue.body.events.map((event) => event.code)).toEqual(['COMEDY-2027']);
+  });
+
+  it('filters the public event search endpoint by name, venue, category, date range, and price range', async () => {
+    const token = await adminToken();
+    await createEvent(token, {
+      code: 'ROCK-SEARCH',
+      name: 'Rock Evening',
+      venue: 'Grand Hall',
+      category: 'Music',
+      date: dayFromNow(10),
+      ticketPrice: 25,
+    });
+    await createEvent(token, {
+      code: 'TECH-SEARCH',
+      name: 'Technology Summit',
+      venue: 'Innovation Center',
+      category: 'Conference',
+      date: dayFromNow(20),
+      ticketPrice: 150,
+    });
+
+    const byName = await request(app).get('/api/events/search?name=rock');
+    const byVenue = await request(app).get('/api/events/search?venue=center');
+    const byCategory = await request(app).get('/api/events/search?category=music');
+    const byDateRange = await request(app).get(`/api/events/search?fromDate=${encodeURIComponent(dayFromNow(15))}&toDate=${encodeURIComponent(dayFromNow(25))}`);
+    const byPriceRange = await request(app).get('/api/events/search?minPrice=100&maxPrice=200');
+
+    expect(byName.body.events.map((event) => event.code)).toEqual(['ROCK-SEARCH']);
+    expect(byVenue.body.events.map((event) => event.code)).toEqual(['TECH-SEARCH']);
+    expect(byCategory.body.events.map((event) => event.code)).toEqual(['ROCK-SEARCH']);
+    expect(byDateRange.body.events.map((event) => event.code)).toEqual(['TECH-SEARCH']);
+    expect(byPriceRange.body.events.map((event) => event.code)).toEqual(['TECH-SEARCH']);
+  });
+
+  it('allows an admin to replace event details with PUT', async () => {
+    const token = await adminToken();
+    const created = await createEvent(token);
+
+    const response = await request(app)
+      .put(`/api/events/${created.body.event.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        ...eventPayload,
+        name: 'Updated with PUT',
+        code: 'PUT-UPDATED',
+        category: 'Workshop',
+        ticketPrice: 75,
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.event).toMatchObject({
+      name: 'Updated with PUT',
+      code: 'PUT-UPDATED',
+      category: 'Workshop',
+      ticketPrice: 75,
+    });
+  });
+
+  it('allows only admins to add positive seats while increasing total and available seats together', async () => {
+    const admin = await adminToken();
+    const created = await createEvent(admin, { totalSeats: 100, availableSeats: 80 });
+    const eventId = created.body.event.id;
+    const adminResponse = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${admin}`)
+      .send({ seats: 20 });
+    const { token: userToken } = await registerAndLogin();
+    const userResponse = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ seats: 10 });
+    const unauthenticatedResponse = await request(app).post(`/api/events/${eventId}/add-seats`).send({ seats: 10 });
+    const invalidSeatsResponse = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${admin}`)
+      .send({ seats: 1.5 });
+
+    expect(adminResponse.status).toBe(200);
+    expect(adminResponse.body.event).toMatchObject({ totalSeats: 120, availableSeats: 100 });
+    expect(userResponse.status).toBe(403);
+    expect(unauthenticatedResponse.status).toBe(401);
+    expect(invalidSeatsResponse.status).toBe(400);
   });
 
   it.each([
