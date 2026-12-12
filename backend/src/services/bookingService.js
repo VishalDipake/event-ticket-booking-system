@@ -27,12 +27,16 @@ async function createBooking({ userId, eventId, tickets }) {
         throw eventNotFound();
       }
 
+      if (event.status !== 'PUBLISHED') {
+        throw new AppError('Bookings are only available for published events.', 400);
+      }
+
       if (event.date <= new Date()) {
         throw new AppError('Bookings are not allowed after an event has started.', 400);
       }
 
       const updatedEvent = await Event.findOneAndUpdate(
-        { _id: eventId, date: { $gt: new Date() }, availableSeats: { $gte: tickets } },
+        { _id: eventId, date: { $gt: new Date() }, status: 'PUBLISHED', availableSeats: { $gte: tickets } },
         { $inc: { availableSeats: -tickets } },
         { returnDocument: 'after', session },
       );

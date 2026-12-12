@@ -15,6 +15,16 @@ function isPositivePrice(value) {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
+function isHttpUrl(value) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function createEventError(event) {
   for (const field of ['name', 'code', 'venue', 'category']) {
     if (!isNonEmptyString(event[field])) {
@@ -28,6 +38,17 @@ function createEventError(event) {
 
   if (event.description !== undefined && typeof event.description !== 'string') {
     return 'Description must be a string.';
+  }
+
+  for (const field of ['shortDescription', 'detailedDescription', 'coverImage', 'address', 'location', 'city', 'mapUrl', 'startTime', 'endTime', 'organizerName']) {
+    if (event[field] !== undefined && typeof event[field] !== 'string') return `${field} must be a string.`;
+  }
+  for (const field of ['coverImage', 'mapUrl']) {
+    if (event[field] !== undefined && !isHttpUrl(event[field])) return `${field} must be a valid HTTP or HTTPS URL.`;
+  }
+
+  if (event.status !== undefined && !['DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'].includes(event.status)) {
+    return 'Status must be DRAFT, PUBLISHED, CANCELLED, or COMPLETED.';
   }
 
   if (!isPositivePrice(event.ticketPrice)) {
@@ -46,7 +67,7 @@ function createEventError(event) {
 }
 
 function updateEventError(event) {
-  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'ticketPrice', 'totalSeats', 'availableSeats'];
+  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'shortDescription', 'detailedDescription', 'coverImage', 'address', 'location', 'city', 'mapUrl', 'startTime', 'endTime', 'organizerName', 'status', 'ticketPrice', 'totalSeats', 'availableSeats'];
   const updates = Object.fromEntries(Object.entries(event).filter(([key]) => fields.includes(key)));
 
   if (!Object.keys(updates).length) {
@@ -67,6 +88,17 @@ function updateEventError(event) {
     return 'Description must be a string.';
   }
 
+  for (const field of ['shortDescription', 'detailedDescription', 'coverImage', 'address', 'location', 'city', 'mapUrl', 'startTime', 'endTime', 'organizerName']) {
+    if (field in updates && typeof updates[field] !== 'string') return `${field} must be a string.`;
+  }
+  for (const field of ['coverImage', 'mapUrl']) {
+    if (field in updates && !isHttpUrl(updates[field])) return `${field} must be a valid HTTP or HTTPS URL.`;
+  }
+
+  if ('status' in updates && !['DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED'].includes(updates.status)) {
+    return 'Status must be DRAFT, PUBLISHED, CANCELLED, or COMPLETED.';
+  }
+
   if ('ticketPrice' in updates && !isPositivePrice(updates.ticketPrice)) {
     return 'Ticket price must be greater than zero.';
   }
@@ -81,7 +113,7 @@ function updateEventError(event) {
 }
 
 function allowedEventFields(event) {
-  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'ticketPrice', 'totalSeats', 'availableSeats'];
+  const fields = ['name', 'code', 'date', 'venue', 'category', 'description', 'shortDescription', 'detailedDescription', 'coverImage', 'address', 'location', 'city', 'mapUrl', 'startTime', 'endTime', 'organizerName', 'status', 'ticketPrice', 'totalSeats', 'availableSeats'];
   return Object.fromEntries(Object.entries(event).filter(([key]) => fields.includes(key)));
 }
 

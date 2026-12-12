@@ -105,9 +105,45 @@ function EventFormDialog({ event, onSaved, onClose }) {
           {field('date', 'Date and time', 'datetime-local')}
           {field('venue', 'Venue')}
           {field('category', 'Category')}
+          {field('coverImage', 'Cover image URL', 'url')}
+          {field('address', 'Full address')}
+          {field('city', 'City')}
+          {field('mapUrl', 'Google Maps URL', 'url')}
+          {field('startTime', 'Start time', 'time')}
+          {field('endTime', 'End time', 'time')}
           {field('ticketPrice', 'Ticket price', 'number', { min: '0.01', step: '0.01' })}
           {field('totalSeats', 'Total seats', 'number', { min: '1', step: '1' })}
-          {field('availableSeats', 'Available seats', 'number', { min: '1', step: '1' })}
+          {field('organizerName', 'Organizer')}
+          <label className="block text-sm font-medium text-slate-700 sm:col-span-2" htmlFor="event-shortDescription">
+            Short description
+            <textarea
+              aria-describedby={fieldErrors.shortDescription ? 'event-shortDescription-error' : undefined}
+              aria-invalid={Boolean(fieldErrors.shortDescription)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              disabled={isSubmitting}
+              id="event-shortDescription"
+              name="shortDescription"
+              onChange={updateField}
+              rows="2"
+              value={values.shortDescription}
+            />
+            {fieldErrors.shortDescription && <span className="mt-1 block text-xs text-red-700" id="event-shortDescription-error">{fieldErrors.shortDescription}</span>}
+          </label>
+          <label className="block text-sm font-medium text-slate-700 sm:col-span-2" htmlFor="event-detailedDescription">
+            Detailed description
+            <textarea
+              aria-describedby={fieldErrors.detailedDescription ? 'event-detailedDescription-error' : undefined}
+              aria-invalid={Boolean(fieldErrors.detailedDescription)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+              disabled={isSubmitting}
+              id="event-detailedDescription"
+              name="detailedDescription"
+              onChange={updateField}
+              rows="4"
+              value={values.detailedDescription}
+            />
+            {fieldErrors.detailedDescription && <span className="mt-1 block text-xs text-red-700" id="event-detailedDescription-error">{fieldErrors.detailedDescription}</span>}
+          </label>
           <label className="block text-sm font-medium text-slate-700 sm:col-span-2" htmlFor="event-description">
             Description
             <textarea

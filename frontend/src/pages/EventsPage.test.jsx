@@ -46,6 +46,15 @@ describe('EventsPage', () => {
     expect(await screen.findByText('No upcoming events found.')).toBeInTheDocument();
   });
 
+  it('shows an error instead of crashing when the listing response has no events array', async () => {
+    eventApi.list.mockResolvedValueOnce({ data: {} });
+
+    renderPage();
+
+    expect(await screen.findByText('The events service returned an invalid response.')).toBeInTheDocument();
+    expect(screen.queryByText('No upcoming events found.')).not.toBeInTheDocument();
+  });
+
   it('shows an API error and retries the listing', async () => {
     const user = userEvent.setup();
     eventApi.list.mockRejectedValueOnce(new Error('Service unavailable')).mockResolvedValueOnce({ data: { events: [event] } });
@@ -69,6 +78,19 @@ describe('EventsPage', () => {
     await user.type(screen.getByLabelText('Search by name'), 'jazz');
 
     await waitFor(() => expect(eventApi.search).toHaveBeenCalledWith({ name: 'jazz' }), { timeout: 1200 });
+  });
+
+  it('handles an invalid search response with the same error state as listing', async () => {
+    const user = userEvent.setup();
+    eventApi.list.mockResolvedValueOnce({ data: { events: [event] } });
+    eventApi.search.mockResolvedValueOnce({ data: {} });
+
+    renderPage();
+    await screen.findByText('Jazz at Sunset');
+    await user.type(screen.getByLabelText('Search by name'), 'jazz');
+
+    expect(await screen.findByText('The events service returned an invalid response.')).toBeInTheDocument();
+    expect(screen.queryByText('Jazz at Sunset')).not.toBeInTheDocument();
   });
 
   it('sends category, date, and price filters to the search endpoint and clears them', async () => {

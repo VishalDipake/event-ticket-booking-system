@@ -33,6 +33,50 @@ const getEvent = asyncHandler(async (request, response) => {
   response.status(200).json({ event: safeEvent(event) });
 });
 
+const listAdminEvents = asyncHandler(async (request, response) => {
+  const events = await eventService.listAdminEvents();
+  response.status(200).json({ events: events.map(safeEvent) });
+});
+
+const getAdminStats = asyncHandler(async (request, response) => {
+  response.status(200).json({ stats: await eventService.getAdminStats() });
+});
+
+const publishEvent = asyncHandler(async (request, response) => {
+  const event = await eventService.publishEvent(request.params.id);
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const cancelEvent = asyncHandler(async (request, response) => {
+  const event = await eventService.cancelEvent(request.params.id);
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const unpublishEvent = asyncHandler(async (request, response) => {
+  const event = await eventService.unpublishEvent(request.params.id);
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const completeEvent = asyncHandler(async (request, response) => {
+  const event = await eventService.completeEvent(request.params.id);
+  response.status(200).json({ event: safeEvent(event) });
+});
+
+const getEventAttendees = asyncHandler(async (request, response) => {
+  const bookings = await eventService.getEventAttendees(request.params.id);
+  response.status(200).json({
+    attendees: bookings.map((booking) => ({
+      id: booking.id,
+      bookingReference: booking.id,
+      tickets: booking.tickets,
+      totalPrice: booking.totalPrice,
+      status: booking.status,
+      bookingDate: booking.bookingDate,
+      attendee: booking.user ? { id: booking.user.id, name: booking.user.name, email: booking.user.email } : null,
+    })),
+  });
+});
+
 const updateEvent = asyncHandler(async (request, response) => {
   const validationError = updateEventError(request.body);
 
@@ -75,4 +119,20 @@ const bookEvent = asyncHandler(async (request, response) => {
   response.status(201).json({ booking: safeBooking(booking) });
 });
 
-module.exports = { addSeats, bookEvent, createEvent, deleteEvent, getEvent, listEvents, searchEvents, updateEvent };
+module.exports = {
+  addSeats,
+  bookEvent,
+  cancelEvent,
+  completeEvent,
+  createEvent,
+  deleteEvent,
+  getAdminStats,
+  getEvent,
+  getEventAttendees,
+  listAdminEvents,
+  listEvents,
+  publishEvent,
+  searchEvents,
+  unpublishEvent,
+  updateEvent,
+};

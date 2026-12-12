@@ -48,6 +48,7 @@ async function createEvent(overrides = {}) {
     date: dayFromNow(30),
     venue: 'Booking Hall',
     category: 'Music',
+    status: 'PUBLISHED',
     ticketPrice: 49.99,
     totalSeats: 100,
     availableSeats: 100,
@@ -124,6 +125,28 @@ describe('booking system', () => {
 
     expect(response.status).toBe(400);
     expect((await Event.findById(event.id)).availableSeats).toBe(100);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
+
+  it.each(['CANCELLED', 'COMPLETED'])('rejects bookings for %s events', async (status) => {
+    const event = await createEvent({ status });
+    const { token } = await registerAndLogin();
+
+    const response = await book(token, event.id, 1);
+
+    expect(response.status).toBe(400);
+    expect((await Event.findById(event.id)).availableSeats).toBe(100);
+    expect(await Booking.countDocuments()).toBe(0);
+  });
+
+  it('rejects an additional booking when the event is already full', async () => {
+    const event = await createEvent({ totalSeats: 2, availableSeats: 0 });
+    const { token } = await registerAndLogin();
+
+    const response = await book(token, event.id, 1);
+
+    expect(response.status).toBe(400);
+    expect((await Event.findById(event.id)).availableSeats).toBe(0);
     expect(await Booking.countDocuments()).toBe(0);
   });
 

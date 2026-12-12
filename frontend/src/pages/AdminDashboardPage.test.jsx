@@ -39,16 +39,29 @@ function renderPage() {
   return render(<MemoryRouter><AdminDashboardPage /></MemoryRouter>);
 }
 
-async function fillCreateForm(user, overrides = {}) {
-  await user.type(screen.getByLabelText('Name'), overrides.name || 'Indie Night');
-  await user.type(screen.getByLabelText('Code'), overrides.code || 'INDIE-2027');
+function fillCreateForm(overrides = {}) {
+  const values = {
+    Name: overrides.name || 'Indie Night',
+    Code: overrides.code || 'INDIE-2027',
+    Venue: overrides.venue || 'Main Hall',
+    Category: overrides.category || 'Music',
+    'Cover image URL': overrides.coverImage || 'https://images.example.test/event.jpg',
+    'Full address': overrides.address || '10 Main Street',
+    City: overrides.city || 'Austin',
+    'Google Maps URL': overrides.mapUrl || 'https://maps.example.test/event',
+    'Start time': overrides.startTime || '19:30',
+    'End time': overrides.endTime || '22:00',
+    'Ticket price': overrides.ticketPrice || '35.5',
+    'Total seats': overrides.totalSeats || '120',
+    Organizer: overrides.organizerName || 'Event Co.',
+    'Short description': overrides.shortDescription || 'A night of live music.',
+    'Detailed description': overrides.detailedDescription || 'Join us for an evening of performances.',
+    Description: overrides.description || 'An upcoming live music event.',
+  };
+  Object.entries(values).forEach(([label, value]) => {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  });
   fireEvent.change(screen.getByLabelText('Date and time'), { target: { value: overrides.date || localInputDate() } });
-  await user.type(screen.getByLabelText('Venue'), overrides.venue || 'Main Hall');
-  await user.type(screen.getByLabelText('Category'), overrides.category || 'Music');
-  await user.type(screen.getByLabelText('Ticket price'), overrides.ticketPrice || '35.5');
-  await user.type(screen.getByLabelText('Total seats'), overrides.totalSeats || '120');
-  await user.type(screen.getByLabelText('Available seats'), overrides.availableSeats || '120');
-  await user.type(screen.getByLabelText('Description'), overrides.description || 'An upcoming live music event.');
 }
 
 describe('AdminDashboardPage', () => {
@@ -88,7 +101,7 @@ describe('AdminDashboardPage', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Create Event' }));
-    await fillCreateForm(user, { date: formDate });
+    fillCreateForm({ date: formDate });
     await user.click(screen.getByRole('button', { name: 'Create event' }));
 
     await screen.findByText('Event created.');
@@ -98,9 +111,18 @@ describe('AdminDashboardPage', () => {
       date: new Date(formDate).toISOString(),
       venue: 'Main Hall',
       category: 'Music',
+      coverImage: 'https://images.example.test/event.jpg',
+      address: '10 Main Street',
+      city: 'Austin',
+      mapUrl: 'https://maps.example.test/event',
+      startTime: '19:30',
+      endTime: '22:00',
       ticketPrice: 35.5,
       totalSeats: 120,
       availableSeats: 120,
+      organizerName: 'Event Co.',
+      shortDescription: 'A night of live music.',
+      detailedDescription: 'Join us for an evening of performances.',
       description: 'An upcoming live music event.',
     });
     await waitFor(() => expect(eventApi.list).toHaveBeenCalledTimes(2));
@@ -115,9 +137,17 @@ describe('AdminDashboardPage', () => {
       date: formDate,
       venue: 'Main Hall',
       category: 'Music',
+      coverImage: 'https://images.example.test/event.jpg',
+      address: '10 Main Street',
+      city: 'Austin',
+      mapUrl: 'https://maps.example.test/event',
+      startTime: '19:30',
+      endTime: '22:00',
       ticketPrice: '35.5',
       totalSeats: '120',
-      availableSeats: '120',
+      organizerName: 'Event Co.',
+      shortDescription: 'A night of live music.',
+      detailedDescription: 'Join us for an evening of performances.',
       description: 'An upcoming live music event.',
     };
     eventApi.list.mockResolvedValue({ data: { events: [] } });
@@ -128,7 +158,7 @@ describe('AdminDashboardPage', () => {
     expect(await screen.findByText('Name is required.')).toBeInTheDocument();
     expect(eventApi.create).not.toHaveBeenCalled();
 
-    await fillCreateForm(user, formValues);
+    fillCreateForm(formValues);
     eventApi.create.mockRejectedValueOnce(new Error('Event code is already registered.'));
     await user.click(screen.getByRole('button', { name: 'Create event' }));
     expect(await screen.findByText('Event code is already registered.')).toBeInTheDocument();
@@ -137,9 +167,17 @@ describe('AdminDashboardPage', () => {
     expect(screen.getByLabelText('Date and time')).toHaveValue(formValues.date);
     expect(screen.getByLabelText('Venue')).toHaveValue(formValues.venue);
     expect(screen.getByLabelText('Category')).toHaveValue(formValues.category);
+    expect(screen.getByLabelText('Cover image URL')).toHaveValue(formValues.coverImage);
+    expect(screen.getByLabelText('Full address')).toHaveValue(formValues.address);
+    expect(screen.getByLabelText('City')).toHaveValue(formValues.city);
+    expect(screen.getByLabelText('Google Maps URL')).toHaveValue(formValues.mapUrl);
+    expect(screen.getByLabelText('Start time')).toHaveValue(formValues.startTime);
+    expect(screen.getByLabelText('End time')).toHaveValue(formValues.endTime);
     expect(screen.getByLabelText('Ticket price')).toHaveValue(35.5);
     expect(screen.getByLabelText('Total seats')).toHaveValue(120);
-    expect(screen.getByLabelText('Available seats')).toHaveValue(120);
+    expect(screen.getByLabelText('Organizer')).toHaveValue(formValues.organizerName);
+    expect(screen.getByLabelText('Short description')).toHaveValue(formValues.shortDescription);
+    expect(screen.getByLabelText('Detailed description')).toHaveValue(formValues.detailedDescription);
     expect(screen.getByLabelText('Description')).toHaveValue(formValues.description);
   });
 
@@ -158,17 +196,18 @@ describe('AdminDashboardPage', () => {
     expect(eventApi.update).toHaveBeenCalledWith('event-1', { name: 'Updated Jazz' });
   });
 
-  it('blocks invalid seat edits before sending an update', async () => {
+  it('updates total capacity without sending or editing available seat counts', async () => {
     const user = userEvent.setup();
+    eventApi.update.mockResolvedValueOnce({ data: { event } });
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Edit Jazz at Sunset' }));
     await user.clear(screen.getByLabelText('Total seats'));
-    await user.type(screen.getByLabelText('Total seats'), '70');
+    await user.type(screen.getByLabelText('Total seats'), '90');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByText('Available seats cannot exceed total seats.')).toBeInTheDocument();
-    expect(eventApi.update).not.toHaveBeenCalled();
+    expect(await screen.findByText('Event updated.')).toBeInTheDocument();
+    expect(eventApi.update).toHaveBeenCalledWith('event-1', { totalSeats: 90 });
   });
 
   it('rejects reducing total seats below the number already booked', async () => {
@@ -178,8 +217,6 @@ describe('AdminDashboardPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit Jazz at Sunset' }));
     await user.clear(screen.getByLabelText('Total seats'));
     await user.type(screen.getByLabelText('Total seats'), '15');
-    await user.clear(screen.getByLabelText('Available seats'));
-    await user.type(screen.getByLabelText('Available seats'), '10');
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByText('Total seats cannot be lower than booked seats.')).toBeInTheDocument();
@@ -229,7 +266,7 @@ describe('AdminDashboardPage', () => {
     renderPage();
 
     await user.click(await screen.findByRole('button', { name: 'Create Event' }));
-    await fillCreateForm(user);
+    fillCreateForm();
     await user.click(screen.getByRole('button', { name: 'Create event' }));
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Saving…' }));

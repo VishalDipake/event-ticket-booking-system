@@ -4,6 +4,7 @@ const request = require('supertest');
 require('dotenv').config();
 
 const app = require('../src/app');
+const Booking = require('../src/models/Booking');
 const Event = require('../src/models/Event');
 const User = require('../src/models/User');
 
@@ -25,11 +26,12 @@ beforeAll(async () => {
   expect(process.env.TEST_MONGODB_URI).not.toBe(process.env.MONGODB_URI);
   await mongoose.connect(process.env.TEST_MONGODB_URI);
   expect(mongoose.connection.name).toContain('test');
-  await Promise.all([User.init(), Event.init()]);
+  await Promise.all([User.init(), Event.init(), Booking.init()]);
 });
 
 afterEach(async () => {
   await Event.deleteMany({});
+  await Booking.deleteMany({});
   await User.deleteMany({});
 });
 
@@ -63,7 +65,7 @@ async function createEvent(token, overrides = {}) {
   return request(app)
     .post('/api/events')
     .set('Authorization', `Bearer ${token}`)
-    .send({ ...eventPayload, ...overrides });
+    .send({ ...eventPayload, status: 'PUBLISHED', ...overrides });
 }
 
 describe('event management', () => {
@@ -79,6 +81,130 @@ describe('event management', () => {
       ticketPrice: eventPayload.ticketPrice,
       totalSeats: 100,
       availableSeats: 100,
+    });
+  });
+
+  it('creates new events as drafts unless the admin explicitly selects a status', async () => {
+      const token = await adminToken();
+      const response = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...eventPayload, code: 'NEW-DRAFT' });
+
+      expect(response.status).toBe(201);
+      expect(response.body.event.status).toBe('DRAFT');
+      expect((await Event.findById(response.body.event.id)).status).toBe('DRAFT');
+  });
+
+  it('supports publishing, unpublishing, cancelling, and completing events', async () => {
+      const token = await adminToken();
+      const draft = await createEvent(token, { code: 'LIFECYCLE-DRAFT', status: 'DRAFT' });
+      const publish = await request(app).post(`/api/events/${draft.body.event.id}/publish`).set('Authorization', `Bearer ${token}`);
+      const unpublish = await request(app).post(`/api/events/${draft.body.event.id}/unpublish`).set('Authorization', `Bearer ${token}`);
+      const publishAgain = await request(app).post(`/api/events/${draft.body.event.id}/publish`).set('Authorization', `Bearer ${token}`);
+      const cancel = await request(app).post(`/api/events/${draft.body.event.id}/cancel`).set('Authorization', `Bearer ${token}`);
+      const second = await createEvent(token, { code: 'LIFECYCLE-COMPLETE' });
+      const complete = await request(app).post(`/api/events/${second.body.event.id}/complete`).set('Authorization', `Bearer ${token}`);
+
+      expect([publish.body.event.status, unpublish.body.event.status, publishAgain.body.event.status, cancel.body.event.status, complete.body.event.status])
+        .toEqual(['PUBLISHED', 'DRAFT', 'PUBLISHED', 'CANCELLED', 'COMPLETED']);
+  });
+
+  it('hides drafts from public listings and event details, including legacy records with no status', async () => {
+      const token = await adminToken();
+      const draft = await createEvent(token, { code: 'PRIVATE-DRAFT', status: 'DRAFT' });
+      const legacy = await Event.collection.insertOne({
+        ...eventPayload,
+        code: 'LEGACY-MISSING-STATUS',
+        date: new Date(eventPayload.date),
+      });
+
+      const listing = await request(app).get('/api/events');
+      const draftDetails = await request(app).get(`/api/events/${draft.body.event.id}`);
+      const legacyDetails = await request(app).get(`/api/events/${legacy.insertedId}`);
+
+      expect(listing.body.events.map((event) => event.code)).not.toContain('PRIVATE-DRAFT');
+      expect(listing.body.events.map((event) => event.code)).not.toContain('LEGACY-MISSING-STATUS');
+      expect(draftDetails.status).toBe(404);
+      expect(legacyDetails.status).toBe(404);
+  });
+
+  it('rejects publishing and cancelling events by normal users', async () => {
+      const admin = await adminToken();
+      const created = await createEvent(admin);
+      const { token: user } = await registerAndLogin();
+      const publish = await request(app).post(`/api/events/${created.body.event.id}/publish`).set('Authorization', `Bearer ${user}`);
+      const cancel = await request(app).post(`/api/events/${created.body.event.id}/cancel`).set('Authorization', `Bearer ${user}`);
+
+      expect(publish.status).toBe(403);
+      expect(cancel.status).toBe(403);
+  });
+
+  it('requires authentication and admin authorization on every admin event route', async () => {
+      const eventId = new mongoose.Types.ObjectId().toString();
+      const routes = [
+        ['get', '/api/events/admin'],
+        ['get', '/api/events/admin/stats'],
+        ['post', '/api/events'],
+        ['post', `/api/events/${eventId}/add-seats`],
+        ['post', `/api/events/${eventId}/publish`],
+        ['post', `/api/events/${eventId}/unpublish`],
+        ['post', `/api/events/${eventId}/cancel`],
+        ['post', `/api/events/${eventId}/complete`],
+        ['get', `/api/events/${eventId}/attendees`],
+        ['get', `/api/events/${eventId}/bookings`],
+        ['patch', `/api/events/${eventId}`],
+        ['put', `/api/events/${eventId}`],
+        ['delete', `/api/events/${eventId}`],
+      ];
+      const { token } = await registerAndLogin();
+
+      for (const [method, path] of routes) {
+        const unauthenticated = await request(app)[method](path);
+        const normalUser = await request(app)[method](path).set('Authorization', `Bearer ${token}`);
+        expect(unauthenticated.status).toBe(401);
+        expect(normalUser.status).toBe(403);
+      }
+  });
+
+  it('calculates admin statistics from stored events and confirmed bookings', async () => {
+      const token = await adminToken();
+      await Event.create([
+        { ...eventPayload, code: 'STAT-PUBLISHED', status: 'PUBLISHED', totalSeats: 10, availableSeats: 7 },
+        { ...eventPayload, code: 'STAT-DRAFT', status: 'DRAFT', totalSeats: 5, availableSeats: 5 },
+        { ...eventPayload, code: 'STAT-CANCELLED', status: 'CANCELLED', totalSeats: 3, availableSeats: 1 },
+      ]);
+      await Event.collection.insertOne({
+        ...eventPayload,
+        code: 'STAT-LEGACY',
+        date: new Date(eventPayload.date),
+        totalSeats: 4,
+        availableSeats: 4,
+      });
+      const attendee = await User.create({
+        name: 'Stats Attendee',
+        email: `stats-${new mongoose.Types.ObjectId()}@example.test`,
+        password: 'a-secure-password',
+      });
+      const event = await Event.findOne({ code: 'STAT-PUBLISHED' });
+      await Event.updateOne({ _id: event._id }, { $set: { availableSeats: 5 } });
+      await require('../src/models/Booking').create([
+        { user: attendee.id, event: event.id, tickets: 2, ticketPrice: 20, totalPrice: 40, status: 'confirmed' },
+        { user: attendee.id, event: event.id, tickets: 1, ticketPrice: 20, totalPrice: 20, status: 'cancelled' },
+      ]);
+
+      const response = await request(app).get('/api/events/admin/stats').set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.stats).toMatchObject({
+        totalEvents: 4,
+        publishedEvents: 1,
+        draftEvents: 2,
+        cancelledEvents: 1,
+        totalTicketsSold: 2,
+        remainingSeats: 15,
+        totalBookingCount: 2,
+        revenue: 40,
     });
   });
 
@@ -182,6 +308,31 @@ describe('event management', () => {
       totalSeats: eventPayload.totalSeats,
       availableSeats: eventPayload.availableSeats,
     });
+  });
+
+  it('preserves reserved seat counts and existing booking price snapshots when editing events', async () => {
+      const admin = await adminToken();
+      const created = await createEvent(admin, { totalSeats: 10, availableSeats: 10, ticketPrice: 25 });
+      const attendee = await registerAndLogin();
+      const booking = await request(app)
+        .post(`/api/events/${created.body.event.id}/book`)
+        .set('Authorization', `Bearer ${attendee.token}`)
+        .send({ tickets: 2 });
+
+      const manipulated = await request(app)
+        .patch(`/api/events/${created.body.event.id}`)
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ totalSeats: 12, availableSeats: 12, ticketPrice: 50 });
+      const edited = await request(app)
+        .patch(`/api/events/${created.body.event.id}`)
+        .set('Authorization', `Bearer ${admin}`)
+        .send({ totalSeats: 12, ticketPrice: 50 });
+      const savedBooking = await Booking.findById(booking.body.booking.id);
+
+      expect(manipulated.status).toBe(400);
+      expect(edited.status).toBe(200);
+      expect(edited.body.event).toMatchObject({ totalSeats: 12, availableSeats: 10, ticketPrice: 50 });
+      expect(savedBooking).toMatchObject({ tickets: 2, ticketPrice: 25, totalPrice: 50 });
   });
 
   it('allows an admin to delete an event', async () => {
@@ -325,7 +476,7 @@ describe('event management', () => {
     expect(response.status).toBe(400);
   });
 
-  it('preserves valid availability on total-seat updates and requires an explicit valid adjustment otherwise', async () => {
+  it('derives availability from reserved seats on capacity changes and rejects manual availability edits', async () => {
     const token = await adminToken();
     const created = await createEvent(token, { totalSeats: 100, availableSeats: 80 });
     const eventId = created.body.event.id;
@@ -334,10 +485,14 @@ describe('event management', () => {
       .patch(`/api/events/${eventId}`)
       .set('Authorization', `Bearer ${token}`)
       .send({ totalSeats: 90 });
-    const invalidPreserve = await request(app)
+    const derivedAvailability = await request(app)
       .patch(`/api/events/${eventId}`)
       .set('Authorization', `Bearer ${token}`)
       .send({ totalSeats: 75 });
+    const invalidAdjustment = await request(app)
+      .patch(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ totalSeats: 75, availableSeats: 54 });
     const validAdjustment = await request(app)
       .patch(`/api/events/${eventId}`)
       .set('Authorization', `Bearer ${token}`)
@@ -348,8 +503,10 @@ describe('event management', () => {
       .send({ totalSeats: 19, availableSeats: 1 });
 
     expect(validPreserve.status).toBe(200);
-    expect(validPreserve.body.event).toMatchObject({ totalSeats: 90, availableSeats: 80 });
-    expect(invalidPreserve.status).toBe(400);
+    expect(validPreserve.body.event).toMatchObject({ totalSeats: 90, availableSeats: 70 });
+    expect(derivedAvailability.status).toBe(200);
+    expect(derivedAvailability.body.event).toMatchObject({ totalSeats: 75, availableSeats: 55 });
+    expect(invalidAdjustment.status).toBe(400);
     expect(validAdjustment.status).toBe(200);
     expect(validAdjustment.body.event).toMatchObject({ totalSeats: 75, availableSeats: 55 });
     expect(belowBookedSeats.status).toBe(400);

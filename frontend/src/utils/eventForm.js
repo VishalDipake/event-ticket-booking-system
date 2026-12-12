@@ -1,4 +1,22 @@
-const editableFields = ['name', 'code', 'date', 'venue', 'category', 'description', 'ticketPrice', 'totalSeats', 'availableSeats'];
+const editableFields = [
+  'name',
+  'code',
+  'date',
+  'venue',
+  'category',
+  'description',
+  'shortDescription',
+  'detailedDescription',
+  'coverImage',
+  'address',
+  'city',
+  'mapUrl',
+  'startTime',
+  'endTime',
+  'ticketPrice',
+  'totalSeats',
+  'organizerName',
+];
 
 function localDateTimeValue(value) {
   const date = new Date(value);
@@ -15,9 +33,17 @@ export function eventToFormValues(event) {
       venue: '',
       category: '',
       description: '',
+      shortDescription: '',
+      detailedDescription: '',
+      coverImage: '',
+      address: '',
+      city: '',
+      mapUrl: '',
+      startTime: '',
+      endTime: '',
       ticketPrice: '',
       totalSeats: '',
-      availableSeats: '',
+      organizerName: '',
     };
   }
 
@@ -28,9 +54,17 @@ export function eventToFormValues(event) {
     venue: event.venue,
     category: event.category,
     description: event.description || '',
+    shortDescription: event.shortDescription || '',
+    detailedDescription: event.detailedDescription || '',
+    coverImage: event.coverImage || '',
+    address: event.address || event.location || '',
+    city: event.city || '',
+    mapUrl: event.mapUrl || '',
+    startTime: event.startTime || '',
+    endTime: event.endTime || '',
     ticketPrice: String(event.ticketPrice),
     totalSeats: String(event.totalSeats),
-    availableSeats: String(event.availableSeats),
+    organizerName: event.organizerName || '',
   };
 }
 
@@ -52,21 +86,20 @@ export function validateEventForm(values, event = null) {
   }
 
   const totalSeats = Number(values.totalSeats);
-  const availableSeats = Number(values.availableSeats);
   if (!Number.isInteger(totalSeats) || totalSeats <= 0) {
     errors.totalSeats = 'Total seats must be a positive integer.';
-  }
-  if (!Number.isInteger(availableSeats) || availableSeats <= 0) {
-    errors.availableSeats = 'Available seats must be a positive integer.';
-  }
-  if (Number.isInteger(totalSeats) && Number.isInteger(availableSeats) && availableSeats > totalSeats) {
-    errors.availableSeats = 'Available seats cannot exceed total seats.';
   }
 
   if (event && Number.isInteger(totalSeats)) {
     const bookedSeats = event.totalSeats - event.availableSeats;
     if (totalSeats < bookedSeats) {
       errors.totalSeats = 'Total seats cannot be lower than booked seats.';
+    }
+  }
+
+  for (const field of ['coverImage', 'mapUrl']) {
+    if (values[field] && !/^https?:\/\/\S+$/i.test(values[field])) {
+      errors[field] = 'Enter a valid HTTP or HTTPS URL.';
     }
   }
 
@@ -80,7 +113,10 @@ function toApiValue(field, value) {
 }
 
 export function eventFormPayload(values) {
-  return Object.fromEntries(editableFields.map((field) => [field, toApiValue(field, values[field])]));
+  return {
+    ...Object.fromEntries(editableFields.map((field) => [field, toApiValue(field, values[field])])),
+    availableSeats: Number(values.totalSeats),
+  };
 }
 
 export function changedEventFields(values, originalValues) {

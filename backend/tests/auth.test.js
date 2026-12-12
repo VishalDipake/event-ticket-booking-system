@@ -88,18 +88,27 @@ describe('authentication', () => {
     expect(response.body.user.role).toBe('user');
   });
 
-  it('logs in a registered user with a token and safe user data', async () => {
-    await registerUser();
-
-    const response = await request(app).post('/api/auth/login').send({
-      email: registration.email,
+  it('immediately logs in with the same credentials used to register', async () => {
+    const credentials = {
+      name: registration.name,
+      email: `ada-${new mongoose.Types.ObjectId()}@Example.test`,
       password: registration.password,
+    };
+    const registered = await request(app).post('/api/auth/register').send(credentials);
+    const response = await request(app).post('/api/auth/login').send({
+      email: credentials.email,
+      password: credentials.password,
     });
 
+    expect(registered.status).toBe(201);
     expect(response.status).toBe(200);
     expect(response.body.token).toEqual(expect.any(String));
-    expect(response.body.user).toMatchObject({ email: registration.email, role: 'user' });
+    expect(response.body.user).toMatchObject({ email: credentials.email.toLowerCase(), role: 'user' });
     expect(response.body.user).not.toHaveProperty('password');
+
+    const storedUser = await User.findOne({ email: credentials.email }).select('+password');
+    expect(storedUser.password).not.toBe(credentials.password);
+    await expect(bcrypt.compare(credentials.password, storedUser.password)).resolves.toBe(true);
   });
 
   it('rejects an incorrect password', async () => {

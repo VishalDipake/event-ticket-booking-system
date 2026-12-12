@@ -9,7 +9,15 @@ import { eventApi } from '../services/eventApi';
 import { apiErrorMessage } from '../utils/apiErrorMessage';
 import useAuth from '../hooks/useAuth';
 
-const emptyFilters = { name: '', venue: '', category: '', fromDate: '', toDate: '', minPrice: '', maxPrice: '' };
+const emptyFilters = { name: '', venue: '', city: '', category: '', fromDate: '', toDate: '', minPrice: '', maxPrice: '' };
+
+function eventsFromResponse(response) {
+  const events = response?.data?.events;
+  if (!Array.isArray(events)) {
+    throw new Error('The events service returned an invalid response.');
+  }
+  return events;
+}
 
 function EventsPage() {
   const [filters, setFilters] = useState(emptyFilters);
@@ -37,7 +45,8 @@ function EventsPage() {
       setError(null);
       try {
         const response = hasFilters ? await eventApi.search(query) : await eventApi.list();
-        if (isCurrent) setEvents(response.data.events);
+        const eventList = eventsFromResponse(response);
+        if (isCurrent) setEvents(eventList);
       } catch (requestError) {
         if (isCurrent) { setEvents([]); setError(apiErrorMessage(requestError)); }
       } finally {

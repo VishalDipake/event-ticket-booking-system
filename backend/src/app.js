@@ -1,11 +1,21 @@
 const express = require('express');
+const cors = require('cors');
 
+const { corsOrigins } = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const eventRoutes = require('./routes/eventRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
+
+app.use(cors({
+  origin(origin, callback) {
+    callback(null, Boolean(origin && corsOrigins.includes(origin)));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 
 app.use(express.json());
 

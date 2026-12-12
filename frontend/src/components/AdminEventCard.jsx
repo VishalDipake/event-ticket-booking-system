@@ -1,4 +1,4 @@
-function AdminEventCard({ event, onEdit, onAddSeats, onDelete }) {
+function AdminEventCard({ event, onEdit, onAddSeats, onDelete, onPublish, onCancel, onUnpublish }) {
   const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(event.date));
   const price = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(event.ticketPrice);
 
@@ -21,6 +21,9 @@ function AdminEventCard({ event, onEdit, onAddSeats, onDelete }) {
       <div className="mt-5 flex flex-wrap gap-2">
         <button aria-label={`Edit ${event.name}`} className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500" onClick={() => onEdit(event)} type="button">Edit</button>
         <button aria-label={`Add seats to ${event.name}`} className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => onAddSeats(event)} type="button">Add seats</button>
+        {event.status === 'DRAFT' && onPublish && <button className="rounded-md border border-emerald-300 px-3 py-2 text-sm font-semibold text-emerald-700" onClick={() => onPublish(event)} type="button">Publish</button>}
+        {event.status === 'PUBLISHED' && onCancel && <button className="rounded-md border border-amber-300 px-3 py-2 text-sm font-semibold text-amber-700" onClick={() => onCancel(event)} type="button">Cancel event</button>}
+        {event.status === 'PUBLISHED' && onUnpublish && <button className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700" onClick={() => onUnpublish(event)} type="button">Unpublish</button>}
         <button aria-label={`Delete ${event.name}`} className="rounded-md border border-red-300 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => onDelete(event)} type="button">Delete</button>
       </div>
     </article>

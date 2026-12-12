@@ -15,6 +15,7 @@ function AdminDashboardPage() {
   const [retry, setRetry] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -22,8 +23,16 @@ function AdminDashboardPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await eventApi.list();
+        const response = eventApi.adminList ? await eventApi.adminList() : await eventApi.list();
         if (isCurrent) setEvents(response.data.events);
+        if (isCurrent && eventApi.stats) {
+          try {
+            const statsResponse = await eventApi.stats();
+            if (isCurrent) setStats(statsResponse.data.stats);
+          } catch {
+            if (isCurrent) setStats(null);
+          }
+        }
       } catch (requestError) {
         if (isCurrent) {
           setEvents([]);
@@ -49,6 +58,17 @@ function AdminDashboardPage() {
     setRetry((current) => current + 1);
   };
 
+  const lifecycleAction = async (event, action, message) => {
+    try {
+      if (action === 'publish') await eventApi.publish(event.id);
+      if (action === 'unpublish') await eventApi.unpublish(event.id);
+      if (action === 'cancel') await eventApi.cancel(event.id);
+      mutationCompleted(message);
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -67,6 +87,26 @@ function AdminDashboardPage() {
       </section>
 
       {success && <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">{success}</div>}
+
+      {stats && (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['Total events', stats.totalEvents],
+            ['Published', stats.publishedEvents],
+            ['Drafts', stats.draftEvents],
+            ['Cancelled', stats.cancelledEvents],
+            ['Tickets sold', stats.totalTicketsSold],
+            ['Remaining seats', stats.remainingSeats],
+            ['Bookings', stats.totalBookingCount],
+            ['Revenue', new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(stats.revenue)],
+          ].map(([label, value]) => (
+            <div className="rounded-xl border border-slate-200 bg-white p-4" key={label}>
+              <p className="text-sm text-slate-500">{label}</p>
+              <p className="mt-1 text-2xl font-bold">{value}</p>
+            </div>
+          ))}
+        </section>
+      )}
 
       {error && (
         <div className="space-y-3">
@@ -101,6 +141,9 @@ function AdminDashboardPage() {
               onAddSeats={(selectedEvent) => openDialog({ type: 'add-seats', event: selectedEvent })}
               onDelete={(selectedEvent) => openDialog({ type: 'delete', event: selectedEvent })}
               onEdit={(selectedEvent) => openDialog({ type: 'edit', event: selectedEvent })}
+              onPublish={(selectedEvent) => lifecycleAction(selectedEvent, 'publish', 'Event published.')}
+              onUnpublish={(selectedEvent) => lifecycleAction(selectedEvent, 'unpublish', 'Event moved to draft.')}
+              onCancel={(selectedEvent) => lifecycleAction(selectedEvent, 'cancel', 'Event cancelled.')}
             />
           ))}
         </div>
