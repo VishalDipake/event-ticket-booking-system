@@ -1,0 +1,119 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 5.3 — Events Dashboard and Search
+
+Previous completed commits:
+- Frontend foundation: `1f778d8`
+- Frontend authentication: `e7ca646`
+
+Do not modify backend functionality or existing authentication behavior.
+
+### 1. Inspect first
+- Review the existing frontend structure and components.
+- Inspect Axios configuration and authentication context.
+- Inspect backend event routes, query parameters, response formats, and validation.
+- Check Git status.
+- Reuse existing components and conventions. Do not recreate infrastructure.
+
+### 2. Events dashboard
+
+Implement the Events page using real backend data.
+
+Display event cards containing:
+- Event name.
+- Event code.
+- Category.
+- Venue.
+- Date and time.
+- Ticket price.
+- Available seats.
+
+Requirements:
+- Fetch upcoming events from `GET /api/events`.
+- Display events in a responsive card grid.
+- Format dates and prices clearly.
+- Show loading, error, and empty states.
+- Provide a retry action when fetching fails.
+- Handle sold-out events clearly.
+- Do not use mock or hardcoded event data.
+
+### 3. Event search and filters
+
+Integrate the dedicated endpoint:
+
+`GET /api/events/search`
+
+Support these backend query parameters exactly:
+- `name`
+- `venue`
+- `category`
+- `fromDate`
+- `toDate`
+- `minPrice`
+- `maxPrice`
+
+Requirements:
+- Search by name and venue.
+- Filter by category.
+- Filter by date range.
+- Filter by minimum and maximum ticket price.
+- Allow clearing all filters.
+- Avoid unnecessary API requests while the user types; implement a reasonable debounce.
+- Keep filter state synchronized with displayed results.
+- Handle invalid filters and API errors clearly.
+
+Inspect the actual backend response shape before implementing. Do not assume response formats.
+
+### 4. UI and user experience
+- Use the existing Tailwind design system.
+- Keep the layout responsive for mobile, tablet, and desktop.
+- Provide a clear search and filter section.
+- Use reusable EventCard and EventFilters components where appropriate.
+- Show available seats and sold-out status prominently.
+- Provide a clear navigation path to My Bookings.
+- Maintain the existing authentication and logout behavior.
+
+### 5. Testing
+Add meaningful frontend tests for:
+- Successful event listing.
+- Empty event results.
+- API failure and retry.
+- Search by name.
+- Category filtering.
+- Date and price filters.
+- Clearing filters.
+- Loading states.
+
+Use the existing frontend testing setup. Do not weaken existing authentication tests.
+
+### 6. Constraints
+- Use real backend APIs only.
+- Do not add booking functionality yet.
+- Do not implement admin event management yet.
+- Do not modify backend files.
+- Avoid unnecessary dependencies.
+- Do not hardcode backend URLs.
+- Preserve existing authentication behavior.
+
+### 7. Git and validation
+- Inspect before editing.
+- Implement in a focused scope.
+- Run the complete frontend test suite.
+- Run the production build.
+- Review the final diff.
+- Commit separately with a descriptive message.
+- Include the required co-author trailer:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+### Final report
+Provide:
+1. Files changed.
+2. API endpoints and query parameters used.
+3. Implemented dashboard and filters.
+4. Test results.
+5. Build result.
+6. Commit hash.
+7. Confirmation that backend files were untouched.
+
+Stop after Task 5.3.

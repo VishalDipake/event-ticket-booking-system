@@ -1,0 +1,87 @@
+Continue the Event Ticket Booking System. Task 1 is complete and committed. Do not modify its Git history.
+
+TASK 2: AUTHENTICATION — STRICT TDD
+
+Stack: Express, JavaScript CommonJS, MongoDB, Mongoose, Jest, Supertest, bcryptjs and jsonwebtoken.
+
+FIRST inspect the existing project structure, package.json, app.js, database configuration and environment handling. Reuse existing code wherever possible.
+
+IMPLEMENTATION REQUIREMENTS:
+
+1. User model:
+   - name, email, password, role
+   - Unique email index
+   - Default role: user
+   - Password must never be returned in API responses.
+
+2. Registration:
+   - POST /api/auth/register
+   - Validate name, email and password.
+   - Hash passwords using bcrypt.
+   - Reject duplicate emails.
+   - Never allow public registration to assign admin privileges.
+
+3. Login:
+   - POST /api/auth/login
+   - Verify email and password.
+   - Generate JWT.
+   - Return safe user information and token.
+   - Reject invalid credentials with appropriate status codes.
+
+4. Authentication middleware:
+   - Verify JWT.
+   - Reject missing, malformed and expired tokens.
+   - Attach authenticated user information to request.
+
+5. Authorization middleware:
+   - Support user and admin roles.
+   - Reject unauthorized admin operations.
+
+6. Add GET /api/auth/me as a protected endpoint to verify authentication.
+
+TDD RULES:
+
+Write tests before implementing each feature.
+
+Cover:
+- Successful registration.
+- Missing and invalid fields.
+- Duplicate email.
+- Password hashing.
+- Password never exposed.
+- Successful login.
+- Incorrect password.
+- Nonexistent email.
+- Valid JWT.
+- Missing and invalid JWT.
+- Expired JWT.
+- User/admin authorization.
+- Public registration cannot create admins.
+
+DATABASE TESTING:
+
+- Use a real MongoDB test database.
+- Never use an in-memory database or mock database operations.
+- Use a separate TEST_MONGODB_URI.
+- Never delete data from the development or production database.
+- Clean up only the dedicated test database.
+- If database credentials are unavailable, explain what is needed instead of pretending tests passed.
+
+GIT:
+
+Demonstrate RED and GREEN through separate commits.
+Use descriptive commit messages.
+Every AI-assisted commit must include:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+QUALITY:
+- Keep controllers, services, models, middleware and validators separated.
+- Handle errors consistently.
+- Prevent duplicate-registration race conditions through database constraints.
+- Do not overengineer.
+- Do not implement events, bookings or frontend yet.
+
+At completion, report actual test results, files changed, API examples, database setup requirements and Git history.
+
+STOP after authentication. Do not start Task 3 without approval.

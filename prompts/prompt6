@@ -1,0 +1,78 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 5.1 — Frontend Foundation
+
+The backend is complete and committed. Do not modify backend functionality.
+
+### Objective
+Set up the frontend as a modern React single-page application using:
+- React
+- Vite
+- JavaScript
+- Tailwind CSS
+- React Router
+- Axios
+
+### First inspect
+1. Inspect the existing `frontend` directory.
+2. Inspect the root and backend package configuration.
+3. Review backend routes, response formats, authentication requirements, and error handling.
+4. Check the current Git status and recent commits.
+
+Do not overwrite existing work.
+
+### Implementation
+
+Set up a clean frontend structure with:
+
+- `src/components/` — reusable UI components.
+- `src/pages/` — application pages.
+- `src/context/` — authentication state.
+- `src/services/` — API client and API functions.
+- `src/hooks/` — reusable hooks.
+- `src/utils/` — helper functions.
+- `src/assets/` — static assets.
+
+Configure:
+- React Router.
+- Tailwind CSS.
+- Axios with a centralized API client.
+- Environment-based backend URL using `VITE_API_URL`.
+- A reusable application layout.
+- Basic responsive styling.
+- A global loading and error-handling approach.
+
+Create placeholder pages for:
+- Login
+- Register
+- Events
+- My Bookings
+- Admin Dashboard
+- Not Found
+
+Add a `.env.example` with a placeholder backend URL. Never commit actual credentials or `.env` files.
+
+### Quality requirements
+- Use clean, maintainable component structure.
+- Avoid unnecessary dependencies.
+- Do not hardcode backend URLs.
+- Do not implement fake API data.
+- Do not modify backend code.
+- Ensure the frontend builds successfully.
+
+### TDD and Git
+This is infrastructure setup, so document any appropriate validation.
+Commit the frontend foundation separately with a descriptive message and the required AI co-author trailer:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+### Final report
+Provide:
+1. Files created or modified.
+2. Dependencies installed.
+3. Frontend folder structure.
+4. Build and validation results.
+5. Git commit hash.
+6. Confirmation that backend files were untouched.
+
+Stop after the frontend foundation. Do not implement authentication or event functionality yet.

@@ -1,0 +1,82 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 5.2 — Frontend Authentication
+
+The frontend foundation is complete and committed:
+1f778d8 feat: establish React frontend foundation
+
+Implement registration, login, logout, and protected routing.
+
+### First inspect
+- Existing AuthContext and useAuth hook.
+- Axios API client and error handling.
+- Login and Register placeholder pages.
+- Backend authentication routes, request validation, and response formats.
+- Existing Git status.
+
+Do not recreate existing infrastructure.
+
+### Requirements
+
+**1. Registration**
+- Fields: name, email, password.
+- Client-side validation for required fields and valid email.
+- Display backend validation errors clearly.
+- On successful registration, navigate to login.
+- Do not allow users to select their own role.
+
+**2. Login**
+- Fields: email and password.
+- Integrate with `POST /api/auth/login`.
+- Store the returned JWT using the project's existing authentication approach.
+- Update AuthContext with the authenticated user.
+- Navigate to Events after successful login.
+- Display useful errors for invalid credentials and server failures.
+
+**3. Authentication state**
+- Restore authentication state after page refresh.
+- Use `GET /api/auth/me` to verify the stored token.
+- Clear invalid or expired tokens.
+- Provide a loading state while checking authentication.
+- Implement logout and clear authentication state.
+
+**4. Protected routes**
+- Unauthenticated users must be redirected to Login.
+- Authenticated users can access My Bookings.
+- Admin Dashboard must only be accessible to users whose backend-verified role is admin.
+- Do not trust client-side role values as authorization.
+- Prevent authenticated users from unnecessarily accessing Login and Register.
+
+**5. UI**
+- Responsive login and registration forms.
+- Consistent styling with the existing application.
+- Show loading states during API requests.
+- Disable submission while requests are in progress.
+- Accessible labels and clear validation messages.
+
+### Technical constraints
+- Use the existing Axios client and API services.
+- Keep authentication logic in AuthContext/useAuth.
+- Keep components reusable and maintainable.
+- Do not add unnecessary dependencies.
+- Never hardcode secrets.
+- Do not modify backend code.
+- Do not introduce fake authentication or mock API responses.
+
+### Validation and Git
+- Add meaningful frontend tests for authentication behavior and protected routes using an appropriate testing setup.
+- Run all frontend tests and `npm run build`.
+- Commit the implementation separately.
+- Include the required AI co-author trailer.
+
+### Final report
+Report:
+- Files changed.
+- Authentication flow.
+- Token persistence strategy.
+- Protected-route behavior.
+- Tests and build results.
+- Commit hash.
+- Confirmation backend files remain untouched.
+
+Stop after authentication. Do not implement event or booking functionality yet.

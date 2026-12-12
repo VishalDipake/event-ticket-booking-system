@@ -1,0 +1,46 @@
+We are building an Event Ticket Booking System as an Incubyte TDD assessment.
+
+First, inspect the current repository and its structure.
+
+Technology stack:
+- Backend: Node.js, Express.js, JavaScript
+- Database: MongoDB with Mongoose
+- Authentication: JWT and bcrypt
+- Backend testing: Jest and Supertest
+- Frontend: React, Vite, Tailwind CSS
+- Frontend testing: Vitest and React Testing Library
+
+IMPORTANT ENGINEERING RULES:
+
+1. Follow strict Test-Driven Development (Red-Green-Refactor).
+2. Write a failing test BEFORE implementing each feature.
+3. Never implement a feature first and add tests afterward.
+4. Keep controllers, services, models, routes and middleware separated.
+5. Use meaningful names and maintainable code.
+6. Do not implement the entire application in one go.
+7. Do not skip business-rule validation or edge cases.
+8. Use a real MongoDB database, not an in-memory database.
+9. Do not create fake test results or claim tests passed without running them.
+10. Explain important architectural decisions.
+
+FIRST TASK ONLY:
+
+- Inspect the existing repository.
+- Establish the backend and frontend folder structure.
+- Set up backend dependencies and Jest/Supertest.
+- Configure package scripts.
+- Configure environment variables safely.
+- Create the Express application and server entry points.
+- Create the initial health-check test FIRST.
+- Run the test and demonstrate the RED-GREEN-REFACTOR process.
+- Do not implement authentication, events, bookings or frontend features yet.
+
+Before making changes, explain your proposed setup and identify any existing files that need to be preserved.
+
+After completing this task, report:
+- Files created
+- Dependencies installed
+- Tests executed and actual results
+- Commands to run the backend
+
+Do not proceed to the next feature without my approval.

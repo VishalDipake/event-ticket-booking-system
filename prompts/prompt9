@@ -1,0 +1,102 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 5.4 — Ticket Booking UI
+
+Completed milestones:
+- Frontend foundation: `1f778d8`
+- Authentication: `e7ca646`
+- Events dashboard and search: `dc4a46e`
+
+Implement the ticket booking functionality using the existing backend API.
+
+### 1. Inspect first
+- Review EventCard, EventsPage, Axios API client, and authentication context.
+- Inspect the backend booking route, request validation, response format, and error handling.
+- Check Git status.
+- Reuse existing components and conventions.
+- Do not modify backend code.
+
+### 2. Booking functionality
+
+Integrate:
+
+`POST /api/events/:id/book`
+
+Request body:
+
+`{ "tickets": 2 }`
+
+Requirements:
+- Add a Book button to each eligible event card.
+- Open a booking dialog/modal when clicked.
+- Allow users to select the number of tickets.
+- Minimum ticket quantity is 1.
+- Maximum quantity must not exceed currently available seats.
+- Display ticket price and dynamically calculated total price.
+- Submit the booking to the real backend API.
+- Prevent duplicate submissions while a request is pending.
+- Show clear success and error messages.
+- Refresh event availability after successful booking.
+- Handle insufficient seats and events that have already started using backend error responses.
+
+### 3. Booking eligibility
+
+- Unauthenticated users clicking Book should be redirected to Login.
+- Preserve their intended destination where practical.
+- Disable booking for sold-out events.
+- Disable booking for events that have already started.
+- Do not trust frontend validation alone; the backend remains authoritative.
+- Do not allow users to select zero, negative, decimal, or excessive ticket quantities.
+
+### 4. User experience
+
+- Keep the existing visual design and Tailwind conventions.
+- Make the booking dialog responsive.
+- Show event name, date, venue, ticket price, quantity, and total.
+- Provide loading and disabled states.
+- Provide accessible labels and keyboard-friendly dialog behavior.
+- Do not use fake booking data.
+
+### 5. Testing
+
+Add meaningful frontend tests covering:
+- Opening and closing the booking dialog.
+- Ticket quantity validation.
+- Correct total-price calculation.
+- Successful booking request.
+- API failure handling.
+- Duplicate submission prevention.
+- Sold-out and past-event restrictions.
+- Login redirect for unauthenticated users.
+- Event availability refresh after booking.
+
+Use the existing testing setup. Do not weaken existing tests.
+
+### 6. Constraints
+- Use the existing Axios client.
+- Follow the exact backend API contract.
+- Do not implement My Bookings or cancellation yet.
+- Do not implement admin functionality.
+- Do not modify backend files.
+- Avoid unnecessary dependencies.
+
+### 7. Git and validation
+- Run the complete frontend test suite.
+- Run the production build.
+- Review the final diff.
+- Commit separately with a descriptive message.
+- Include the required co-author trailer:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+### Final report
+Report:
+1. Files changed.
+2. Booking API integration.
+3. Validation and eligibility behavior.
+4. Test results.
+5. Build result.
+6. Commit hash.
+7. Confirmation that backend files were untouched.
+
+Stop after Task 5.4.

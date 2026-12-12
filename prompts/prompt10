@@ -1,0 +1,119 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 5.5 — My Bookings and Cancellation
+
+Completed milestones:
+- Frontend foundation: `1f778d8`
+- Authentication: `e7ca646`
+- Events dashboard: `dc4a46e`
+- Ticket booking UI: `fd15101`
+
+Implement the My Bookings page and cancellation functionality.
+
+### 1. Inspect first
+- Review existing booking components, API services, routing, authentication context, and UI conventions.
+- Inspect backend booking routes, response formats, cancellation rules, and error handling.
+- Check Git status.
+- Do not modify backend code.
+
+### 2. My Bookings API
+
+Integrate:
+
+`GET /api/bookings/me`
+
+Display the logged-in user's bookings with:
+- Event name.
+- Event venue.
+- Event date and time.
+- Number of tickets.
+- Ticket price at booking time.
+- Total booking price.
+- Booking date and time.
+- Booking status (`confirmed` or `cancelled`).
+
+Requirements:
+- Fetch real booking data from the backend.
+- Never display another user's bookings.
+- Show loading, empty, and error states.
+- Provide a retry action when fetching fails.
+- Handle missing or unavailable event details gracefully.
+
+### 3. Cancellation
+
+Integrate:
+
+`POST /api/bookings/:id/cancel`
+
+Requirements:
+- Show a Cancel button only for eligible confirmed bookings.
+- Ask for confirmation before cancelling.
+- Submit cancellation to the backend.
+- Prevent duplicate cancellation requests.
+- Update the booking status after success.
+- Refresh booking history after successful cancellation.
+- Display backend errors clearly.
+- Do not remove cancelled bookings from history.
+
+### 4. Cancellation eligibility
+
+- Only confirmed bookings can be cancelled.
+- Cancellation is only allowed before the event starts.
+- Cancelled bookings cannot be cancelled again.
+- Backend authorization and business rules remain authoritative.
+- Use event date/time to improve frontend button visibility, but do not rely on frontend checks for security.
+
+### 5. User experience
+- Build a clean, responsive My Bookings page.
+- Distinguish confirmed and cancelled bookings visually.
+- Show booking details clearly.
+- Provide a cancellation confirmation dialog.
+- Display loading states during requests.
+- Provide clear success and failure feedback.
+- Maintain existing application styling and navigation.
+
+### 6. Testing
+
+Add meaningful tests covering:
+- Successful booking-history retrieval.
+- Empty booking history.
+- API failure and retry.
+- Correct booking details and status display.
+- Cancellation confirmation.
+- Successful cancellation.
+- Cancellation API errors.
+- Duplicate cancellation prevention.
+- Cancelled bookings remaining visible.
+- Ineligible bookings not displaying an active Cancel action.
+- Unauthenticated access redirection.
+
+Use the existing frontend test setup. Do not weaken existing tests.
+
+### 7. Constraints
+- Use the existing Axios client.
+- Follow the exact backend API contracts.
+- Do not use mock booking data in the application.
+- Do not modify backend files.
+- Do not implement admin functionality yet.
+- Avoid unnecessary dependencies.
+
+### 8. Git and validation
+- Run the complete frontend test suite.
+- Run the production build.
+- Review the final diff.
+- Commit separately with a descriptive message.
+- Include the required AI co-author trailer:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+### Final report
+Report:
+1. Files changed.
+2. Booking-history and cancellation API integration.
+3. Cancellation eligibility behavior.
+4. Test results.
+5. Build result.
+6. Commit hash.
+7. Confirmation that backend files were untouched.
+
+Stop after Task 5.5.

@@ -1,0 +1,40 @@
+Review the latest Event Discovery and Ticket Booking implementation. Do not rewrite existing functionality.
+
+Address these remaining issues:
+
+1. Complete the Admin Create/Edit Event forms with all supported fields:
+   - Event name
+   - Short and detailed description
+   - Category
+   - Cover image URL for now
+   - Venue
+   - Full address
+   - City
+   - Google Maps URL
+   - Event date
+   - Start and end times
+   - Total seats
+   - Ticket price
+   - Organizer
+
+2. New events must default to DRAFT. Only admins can explicitly publish them.
+
+3. Inspect existing MongoDB event records. Verify how records without a status field behave. Propose a safe, explicit backfill strategy to mark legacy events as PUBLISHED where appropriate. Do not run destructive database operations.
+
+4. Add backend tests for:
+   - All event lifecycle transitions.
+   - Normal users cannot publish or cancel events.
+   - Draft events are not publicly accessible.
+   - Cancelled and completed events cannot be booked.
+   - Full events reject additional bookings.
+   - Admin statistics use actual database data.
+
+5. Verify that all admin routes require authentication and admin authorization.
+
+6. Check that event edits cannot accidentally modify booked-seat counts or ticket prices already saved in existing booking records.
+
+7. Run the complete backend and frontend test suites and frontend production build.
+
+Keep existing authentication, booking transactions, API contracts and unrelated features unchanged.
+
+Report all changes and test results. Do not configure image uploads or payment processing in this task.

@@ -1,0 +1,354 @@
+# Project Enhancement: Event Discovery & Ticket Booking Platform
+
+Act as a senior full-stack engineer. I have an existing full-stack Event Ticket Booking System built with:
+
+- Frontend: React, Vite, JavaScript, Tailwind CSS
+- Backend: Node.js, Express.js
+- Database: MongoDB with Mongoose
+- Authentication: JWT and bcrypt
+- Backend testing: Jest and Supertest
+- Frontend testing: Vitest and React Testing Library
+
+Your task is to evolve this existing project into a polished, modern Event Discovery and Ticket Booking Platform.
+
+## IMPORTANT: Before writing any code
+
+1. Inspect the entire existing project structure.
+2. Read the existing backend models, controllers, routes, middleware, frontend pages, components, API services and tests.
+3. Understand the current authentication, authorization, event management and transactional booking implementations.
+4. Identify what is already implemented and what is missing.
+5. Do not recreate existing functionality or rewrite the project from scratch.
+6. Preserve all working functionality and existing API contracts wherever possible.
+7. Prepare a concise implementation plan with the files that need changes.
+8. Implement changes incrementally, verifying each feature with tests.
+
+Do not stop after producing the plan. Proceed with implementation in logical stages.
+
+# 1. Authentication and Role-Based Authorization
+
+The application must have two roles:
+
+### Admin
+- Create events.
+- Save events as drafts.
+- Publish events.
+- Edit event details.
+- Add seats to existing events.
+- Cancel or unpublish events.
+- View attendee lists and booking information.
+- Access an admin dashboard with event statistics.
+
+### Normal User
+- Register and log in.
+- Browse published events.
+- Search and filter events.
+- View complete event details.
+- Book available tickets.
+- View booking history.
+- Cancel eligible bookings.
+
+Security requirements:
+- Enforce authorization on the backend.
+- Never allow users to assign themselves the admin role during public registration.
+- Protect all admin endpoints with authentication and role-checking middleware.
+- Never rely on frontend route protection alone.
+- Do not expose sensitive user information.
+
+Preserve the existing authentication implementation.
+
+# 2. Event Management
+
+Improve the existing Event model and admin event management interface.
+
+Each event should support:
+
+- Event name.
+- Short description.
+- Detailed description.
+- Cover image / event poster.
+- Category (Technology, Music, Sports, Workshop, Business, Education, Entertainment, etc.).
+- Venue name.
+- Full location/address.
+- City.
+- Google Maps URL or map location.
+- Event date.
+- Start time.
+- End time.
+- Total seat capacity.
+- Available seats.
+- Ticket price.
+- Organizer name.
+- Event publication status.
+- Created and updated timestamps.
+
+### Event lifecycle
+
+Support these statuses:
+
+- DRAFT: Not visible to normal users.
+- PUBLISHED: Publicly visible and open for booking.
+- CANCELLED: Booking disabled.
+- COMPLETED: Event has finished.
+
+Rules:
+- Only admins can create, edit and publish events.
+- Draft events must not appear in public event listings.
+- Only published, upcoming and non-full events should accept bookings.
+- Cancelled and completed events must reject new bookings.
+- Validate all event information on the backend.
+- Prevent invalid dates, negative prices and invalid seat capacities.
+- Never allow total capacity to become lower than the number of already booked seats.
+- Editing event details must not accidentally overwrite booking information.
+
+# 3. Public Event Discovery
+
+Create an attractive event discovery experience.
+
+The public dashboard should display published events using visually appealing cards.
+
+Each event card should show:
+- Cover image.
+- Event name.
+- Category.
+- Date.
+- Start time.
+- Venue and city.
+- Ticket price.
+- Available seats.
+- A clear View Details button.
+
+Implement:
+- Search by event name.
+- Filter by category.
+- Filter by city.
+- Filter by date or date range.
+- Filter by price range.
+- Sort by upcoming date.
+- Clear filters.
+- Loading states.
+- Empty states.
+- Error states.
+- Pagination if appropriate.
+
+Search and filters must work through the backend API rather than filtering only the currently loaded frontend data.
+
+# 4. Complete Event Details Page
+
+When a user clicks an event, show a dedicated event details page.
+
+It should include:
+- Large event cover image.
+- Event title and category.
+- Full description.
+- Venue name.
+- Full address.
+- City.
+- Google Maps link or location display.
+- Event date.
+- Start and end times.
+- Organizer information.
+- Ticket price.
+- Total capacity and remaining seats.
+- Availability indicator.
+- Booking interface.
+
+Display clear availability messages:
+- Available.
+- Almost full.
+- Sold out.
+
+Show the booking button only when the event is eligible for booking.
+
+# 5. Ticket Booking and Seat Management
+
+This is a critical part of the application.
+
+Users should be able to:
+- Select ticket quantity.
+- View the total price before booking.
+- Confirm their booking.
+- Receive a booking confirmation.
+- View their ticket and booking details.
+
+Booking rules:
+- Never allow bookings exceeding available seats.
+- Reject bookings for sold-out events.
+- Reject bookings for unpublished, cancelled or completed events.
+- Reject bookings for past events.
+- Validate ticket quantity on the backend.
+- Prevent users from manipulating ticket prices or seat availability through frontend requests.
+- Save the ticket price snapshot when the booking is created.
+- Ensure cancellation restores seats only once.
+- Prevent users from cancelling another user's booking.
+- Define and enforce a reasonable cancellation policy.
+
+### Concurrency protection
+
+Preserve and verify the existing MongoDB transaction-based booking implementation.
+
+If multiple users attempt to book the last available seats simultaneously:
+- The system must never oversell tickets.
+- Only valid bookings should succeed.
+- Available seat counts must remain correct.
+- Failed transactions must not leave partial bookings.
+
+Do not replace this with a simple frontend seat-count check.
+
+# 6. Booking History
+
+Create a polished My Bookings page.
+
+Display:
+- Event name.
+- Event image.
+- Booking reference.
+- Number of tickets.
+- Total amount.
+- Booking date.
+- Event date and time.
+- Booking status.
+- Cancellation option where eligible.
+
+Users must only see their own bookings.
+
+# 7. Admin Dashboard
+
+Improve the admin dashboard with useful statistics:
+
+- Total events.
+- Published events.
+- Draft events.
+- Cancelled events.
+- Total tickets sold.
+- Remaining seats.
+- Total booking count.
+- Revenue based on confirmed bookings.
+
+Add event management controls:
+- Create event.
+- Edit event.
+- Publish draft.
+- Cancel event.
+- Add seats.
+- View bookings and attendees.
+
+Revenue and booking statistics must be calculated from actual database records, not hardcoded values.
+
+# 8. UI/UX Design
+
+The application should look like a professional event discovery and ticket booking product.
+
+Design direction:
+- Modern, clean and premium visual appearance.
+- Consistent typography and spacing.
+- Attractive event cards.
+- High-quality event cover images.
+- Responsive navbar and footer.
+- Clear navigation.
+- Consistent buttons, forms and dialogs.
+- Good visual hierarchy.
+- Responsive layouts for mobile, tablet and desktop.
+- Loading skeletons.
+- Toast notifications.
+- Helpful validation messages.
+- Confirmation dialogs for destructive actions.
+- Accessible forms and controls.
+
+Avoid:
+- Excessive gradients.
+- Unnecessary animations.
+- Overcrowded dashboards.
+- Inconsistent styling.
+- Fake statistics.
+- Placeholder buttons that do nothing.
+- Hardcoded event information in production components.
+
+# 9. Image Handling
+
+Support event cover images using a suitable image-upload solution.
+
+Inspect the existing project and reuse an existing image service if available.
+
+If no image service exists, recommend a suitable solution such as Cloudinary.
+
+Requirements:
+- Validate image types and file sizes.
+- Store image URLs rather than image binaries in MongoDB.
+- Handle missing images gracefully.
+- Allow admins to upload or replace event posters.
+- Do not expose upload secrets in frontend code.
+
+# 10. Testing
+
+Add or update automated tests for all new functionality.
+
+Backend tests:
+- Admin-only event creation and publishing.
+- Normal users cannot access admin APIs.
+- Draft events are hidden from public listings.
+- Event search and filters.
+- Event details.
+- Sold-out event booking rejection.
+- Invalid event booking rejection.
+- Seat availability validation.
+- Concurrent booking protection.
+- Booking cancellation and seat restoration.
+- Users cannot access other users' bookings.
+- Event cancellation behavior.
+
+Frontend tests:
+- Event cards and details.
+- Search and filters.
+- Booking quantity and price calculation.
+- Sold-out state.
+- Admin-only controls.
+- Form validation.
+- Loading, error and empty states.
+- Booking history and cancellation.
+
+Run the existing backend and frontend test suites after implementation. Do not remove or weaken existing tests to make the suite pass.
+
+# 11. Engineering Rules
+
+- Follow the existing project architecture.
+- Keep components reusable and maintainable.
+- Keep business logic in the backend.
+- Use proper HTTP status codes.
+- Validate and sanitize inputs.
+- Handle API errors consistently.
+- Avoid unnecessary dependencies.
+- Do not introduce breaking changes without explaining why.
+- Do not hardcode secrets or credentials.
+- Never modify .env files or expose their contents.
+- Keep .env.example limited to placeholder values.
+- Do not delete existing commits or reset Git history.
+- Preserve existing booking transactions and authentication security.
+- Do not implement fake payment processing. Payments can remain outside the current scope unless already implemented.
+
+# 12. Additional Features — Do Not Implement Yet
+
+Keep the architecture extensible for:
+- QR-code tickets.
+- Email confirmations.
+- Event reminders.
+- Wishlist.
+- Reviews and ratings.
+- Payment gateway integration.
+- QR-based attendee check-in.
+
+Do not spend time implementing these optional features now.
+
+# Final Deliverables
+
+When implementation is complete, provide:
+
+1. Summary of existing functionality reused.
+2. List of new features implemented.
+3. Files created and modified.
+4. Database schema changes and any migration/backfill considerations.
+5. New API endpoints.
+6. Tests added and test results.
+7. Any remaining limitations.
+8. Manual browser testing steps.
+
+IMPORTANT: Work carefully. Prioritize correctness, security and maintainability over adding unnecessary features. Do not break existing authentication, event management, bookings, cancellations or tests.

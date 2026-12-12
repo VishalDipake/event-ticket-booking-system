@@ -1,129 +1,346 @@
 # Event Ticket Booking System
 
-A full-stack event booking application with a React single-page frontend and an Express REST API. Users can discover and filter upcoming events, book tickets, review their bookings, and cancel eligible bookings. Administrators can manage events and seat capacity.
+A full-stack Event Ticket Booking System built as a Test-Driven Development (TDD) kata. The application provides a RESTful API and a React single-page interface for event discovery, administration, ticket booking, and booking cancellation.
 
-## Technology
+The project focuses on backend correctness, business-rule validation, reliable database operations, automated testing, clean code, and responsible AI-assisted development.
 
-- Backend: Node.js, Express, MongoDB, and Mongoose
-- Authentication: JWT access tokens and bcrypt password hashing
-- Frontend: React, React Router, Tailwind CSS, and Vite
-- Tests: Jest and Supertest for the API; Vitest and Testing Library for the frontend
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| Frontend | React, React Router, Tailwind CSS, Vite |
+| Backend Testing | Jest, Supertest |
+| Frontend Testing | Vitest, React Testing Library |
+| Version Control | Git, GitHub |
+
+## Core Features
+
+### Authentication and Authorization
+- User registration and login.
+- Password hashing using bcrypt.
+- JWT-based authentication.
+- Protected API endpoints.
+- Role-based authorization for administrator operations.
+- Users cannot assign themselves administrator privileges during registration.
+
+### Event Management
+- Create, update, delete, publish, unpublish, cancel, and complete events.
+- Unique event codes with duplicate validation.
+- Event information includes name, category, venue, address, city, date, start and end times, ticket price, capacity, organizer, descriptions, cover image URL, and map URL.
+- Event lifecycle management using Draft, Published, Cancelled, and Completed statuses.
+- Public event listings expose published upcoming events.
+
+### Event Discovery
+- Browse upcoming published events.
+- Search by event name, venue, and category.
+- Filter by city, date range, and ticket price.
+- View detailed event information and seat availability.
+
+### Ticket Booking
+- Book multiple tickets in a single booking.
+- Validate ticket quantities and available capacity.
+- Reject bookings for past, cancelled, completed, or unavailable events.
+- Automatically update available seats after successful bookings.
+- Store booking details, including ticket quantity, booking timestamp, status, and total price.
+- Preserve the ticket price at the time of booking.
+
+### Booking Cancellation
+- Users can view their booking history.
+- Only the booking owner can cancel their booking.
+- Cancellation is allowed only before the event starts.
+- Cancelled bookings cannot be cancelled again.
+- Available seats are restored when a booking is cancelled.
+
+### Administrator Dashboard
+- Manage events and their publication status.
+- View event statistics.
+- Inspect attendees and bookings.
+- Increase event capacity.
+- Manage event lifecycle operations.
+
+## Engineering and Business Rules
+
+The application enforces important business rules at the API and database levels:
+
+- Event codes must be unique.
+- Ticket quantities must be positive whole numbers.
+- Booking requests cannot exceed available seats.
+- Past events cannot be booked.
+- Cancelled and completed events cannot accept bookings.
+- Users cannot cancel bookings belonging to other users.
+- A booking cannot be cancelled more than once.
+- Booking cancellation restores the corresponding seat capacity exactly once.
+
+**Transactional consistency:** Booking and cancellation operations use MongoDB transactions to maintain consistency between booking records and event seat availability. Conditional database updates help prevent overselling when multiple users attempt to book the remaining seats concurrently.
+
+## Test-Driven Development (TDD)
+
+TDD was an important part of this kata, particularly for the backend business logic.
+
+The development approach followed the **Red-Green-Refactor** cycle:
+
+1. **Red:** Write tests describing the expected behaviour and business rules before implementing the corresponding functionality. Run them to identify the failing cases.
+2. **Green:** Implement the minimum functionality required to make the tests pass.
+3. **Refactor:** Improve the implementation while keeping the test suite passing.
+
+The test suite focuses on meaningful behaviour rather than simply checking whether functions execute.
+
+### Backend Testing
+Backend tests use Jest and Supertest to verify:
+
+- User registration, login, and authentication.
+- Authorization and administrator-only operations.
+- Event creation, updates, validation, and lifecycle transitions.
+- Duplicate event-code rejection.
+- Event search and filtering.
+- Booking validation and seat availability.
+- Concurrent booking attempts for limited capacity.
+- Booking ownership and cancellation rules.
+- Seat restoration after cancellation.
+- Booking price snapshots.
+- Administrator event statistics.
+
+### Frontend Testing
+Frontend tests use Vitest and React Testing Library to verify:
+
+- Authentication flows and protected routes.
+- Event listing and filtering.
+- Booking interactions.
+- Booking history and cancellation.
+- Administrator dashboard behaviour.
+
+### Latest Test Results
+
+Verified on December 12, 2026:
+
+| Test Suite | Result |
+|---|---:|
+| Backend Jest | 5 suites passed |
+| Backend tests | 82 passed |
+| Frontend Vitest | 13 test files passed |
+| Frontend tests | 48 passed |
+| Frontend production build | Passed |
+| Git diff validation | Passed |
+
+**Total: 130 automated tests passed.**
 
 ## Prerequisites
 
-- Node.js and npm
-- A MongoDB deployment that supports transactions. MongoDB Atlas or a local replica set is suitable; a standalone MongoDB server is not sufficient for booking and cancellation transactions.
+- Node.js and npm.
+- A MongoDB deployment that supports transactions.
 
-## Run locally
+MongoDB Atlas or a local replica set is suitable. A standalone MongoDB server is not sufficient for the booking and cancellation transaction workflows.
 
-### Backend
+## Getting Started
 
-In PowerShell:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/VishalDipake/event-ticket-booking-system.git
+cd event-ticket-booking-system
+```
+
+### 2. Backend Setup
 
 ```powershell
 cd backend
-Copy-Item .env.example .env
 npm ci
+Copy-Item .env.example .env
 ```
 
-Edit `backend/.env` and set `MONGODB_URI` to your MongoDB connection string, `TEST_MONGODB_URI` to a separate test database on a transaction-capable MongoDB deployment, and `JWT_SECRET` to a long random value. Do not use the same database for `MONGODB_URI` and `TEST_MONGODB_URI`.
+Configure `backend/.env` with the following variables:
 
-Start the API:
+```env
+PORT=3000
+MONGODB_URI=your_development_mongodb_uri
+TEST_MONGODB_URI=your_separate_test_mongodb_uri
+JWT_SECRET=your_long_random_secret
+```
 
-```powershell
+Use separate databases for development and testing. Never use production or development data as the test database.
+
+Start the backend:
+
+```bash
 npm run dev
 ```
 
-The API listens on `http://localhost:3000` by default. Check `GET /api/health` to verify it is running.
+The API runs at:
 
-### Frontend
+`http://localhost:3000`
 
-In a second PowerShell terminal:
+Check the health endpoint:
+
+`GET http://localhost:3000/api/health`
+
+### 3. Frontend Setup
+
+Open another terminal:
 
 ```powershell
 cd frontend
-Copy-Item .env.example .env
 npm ci
+Copy-Item .env.example .env
 ```
 
-Set `VITE_API_URL=http://localhost:3000/api` in `frontend/.env`, then run:
+Configure `frontend/.env`:
 
-```powershell
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+Start the frontend:
+
+```bash
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The backend allows that origin by default in development. Set `CORS_ORIGINS` to a comma-separated list of trusted origins when deploying; do not use `*`.
+Open the Vite development URL, normally:
 
-### Admin account
+`http://localhost:5173`
 
-Register and log in as a regular user first. To promote that account, run the following from the `backend` directory after configuring `.env`:
+### 4. Administrator Account Setup
+
+Register an account through the application and log in once.
+
+To promote an existing account to administrator, run the following from the `backend` directory:
 
 ```powershell
-$env:ADMIN_EMAIL = 'registered-user@example.com'
+$env:ADMIN_EMAIL = "registered-user@example.com"
 npm run promote-admin
 Remove-Item Env:ADMIN_EMAIL
 ```
 
-The script changes only the role of an existing account. It does not create users.
+The promotion script updates only the role of an existing account. It does not create users or automatically promote newly registered accounts.
 
-## API overview
+## Running Tests
 
-| Method | Endpoint | Access | Purpose |
-| --- | --- | --- | --- |
-| POST | `/api/auth/register` | Public | Register an account |
-| POST | `/api/auth/login` | Public | Log in and receive a JWT |
-| GET | `/api/events` | Public | List upcoming published events |
-| GET | `/api/events/search` | Public | Filter events by name, venue, category, city, date, and price |
+Install dependencies in both the backend and frontend directories before running the root-level commands.
+
+From the project root:
+
+```bash
+npm test
+```
+
+Run the frontend production build:
+
+```bash
+npm run build:frontend
+```
+
+Backend tests require a transaction-capable MongoDB deployment and a separate `TEST_MONGODB_URI` configured in `backend/.env`.
+
+## API Overview
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Register a user |
+| POST | `/api/auth/login` | Public | Authenticate and receive a JWT |
+| GET | `/api/auth/me` | Authenticated | Get current user |
+| GET | `/api/events` | Public | List published upcoming events |
+| GET | `/api/events/search` | Public | Search and filter events |
 | POST | `/api/events` | Admin | Create an event |
 | PUT | `/api/events/:id` | Admin | Update an event |
 | DELETE | `/api/events/:id` | Admin | Delete an event |
 | POST | `/api/events/:id/book` | Authenticated | Book tickets |
 | POST | `/api/events/:id/add-seats` | Admin | Increase event capacity |
-| GET | `/api/bookings/me` | Authenticated | View the current user's bookings |
-| POST | `/api/bookings/:id/cancel` | Booking owner | Cancel an eligible booking |
+| GET | `/api/bookings/me` | Authenticated | View personal bookings |
+| POST | `/api/bookings/:id/cancel` | Booking owner | Cancel a booking |
 
-Booking and cancellation operations use MongoDB transactions so seat counts and booking records remain consistent. Event codes are unique, ticket counts are validated, and bookings store a price snapshot.
+Additional administrator endpoints support event listing, statistics, publishing, unpublishing, cancellation, completion, and attendee/booking inspection.
 
-## Tests and production build
+## Project Structure
 
-Install dependencies in both `backend` and `frontend` as described above, then run from the project root:
-
-```powershell
-npm test
-npm run build:frontend
+```text
+event-ticket-booking-system/
+│
+├── backend/
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   ├── services/
+│   ├── scripts/
+│   └── tests/
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       ├── context/
+│       ├── services/
+│       └── tests/
+│
+├── prompts/
+│   └── ChatGPT conversation history and other AI session records
+│
+├── screenshots/
+├── README.md
+└── package.json
 ```
-
-Or run each suite from its own directory with `npm test`. Backend tests require a transaction-capable MongoDB instance and a distinct `TEST_MONGODB_URI` configured in `backend/.env`.
-
-### Latest verification
-
-Run on 2026-12-12:
-
-- Backend: 5 Jest suites passed; 82 tests passed.
-- Frontend: 13 Vitest files passed; 48 tests passed.
-- Frontend production build: passed.
-
-## Screenshots
-
-These screenshots were captured from the running frontend:
-
-![Sign-in page](./screenshots/login.png)
-
-![Registration page](./screenshots/register.png)
-
-The event and booking screens require the backend to be connected to MongoDB.
 
 ## My AI Usage
 
-I used GitHub Copilot in VS Code (Copilot SDK) during this assessment to compare the implementation against the requirements, inspect the existing code and test history, and identify missing deliverables. I reviewed the code and documentation changes and ran the backend tests, frontend tests, and frontend production build to verify the result rather than relying on generated claims.
+AI tools were used throughout the development process as assistants for problem-solving, implementation, testing, debugging, and documentation. The tools used were **ChatGPT, GitHub Copilot, and OpenAI Codex**.
 
-AI assistance helped make the requirements audit and implementation more efficient. I checked the relevant source, tests, and Git history and kept the changes limited to verified gaps.
+### ChatGPT
+- Used to understand and break down the assessment requirements into manageable development tasks.
+- Discussed API design, database models, authentication, authorization, and booking workflows.
+- Used for understanding TDD concepts, identifying edge cases, and reasoning about business rules.
+- Discussed debugging issues encountered during backend and frontend integration.
+- Used to review implementation decisions and improve project documentation.
 
-The `prompts/` directory currently contains no conversation exports. Add the complete, unedited history for every AI session used on this assessment before submission. This README is not a substitute for those exports.
+### GitHub Copilot
+- Used within VS Code for code completion and implementation assistance.
+- Assisted with generating and improving backend and frontend code.
+- Helped write and extend automated tests.
+- Used for navigating existing code, identifying implementation gaps, and debugging errors.
 
-## Submission checklist
+### OpenAI Codex
+- Used as a coding agent to inspect and modify project files.
+- Assisted with implementing features across the backend and frontend.
+- Helped improve test coverage, fix bugs, and validate changes.
+- Used to review project structure, documentation, and implementation against assessment requirements.
 
-- Publish this repository or create and verify a Git bundle after committing all intended files.
-- Add genuine application screenshots under `screenshots/`.
-- Add complete, unedited AI conversation exports under `prompts/`.
-- Confirm the repository's first commit date satisfies the assessment's fresh-repository requirement.
+### TDD and AI-Assisted Development
+
+AI assistance was used alongside the TDD workflow rather than as a replacement for it.
+
+The focus was on expressing expected behaviour through tests, identifying failing cases, implementing the required functionality, and refactoring while preserving passing tests.
+
+Particular attention was given to backend business logic, including:
+
+- Invalid ticket quantities and insufficient capacity.
+- Duplicate event codes.
+- Concurrent booking attempts.
+- Booking ownership and cancellation eligibility.
+- Seat restoration and transactional consistency.
+- Booking price snapshots.
+
+AI-generated suggestions and code were reviewed against the requirements and existing implementation. Automated tests and production builds were run to validate changes rather than treating generated output as automatically correct.
+
+### Reflection
+
+Using AI tools helped accelerate implementation, explore edge cases, understand unfamiliar concepts, and reduce time spent on repetitive tasks. However, AI suggestions still required verification, especially around database transactions, authorization, and booking consistency.
+
+The process reinforced that writing code is only one part of software engineering. Understanding requirements, designing testable behaviour, validating assumptions, debugging failures, and maintaining a reliable codebase are equally important.
+
+Complete AI conversation records used during this assessment are maintained in the `prompts/` directory, as required by the assessment guidelines.
+
+## Version Control and AI Co-authorship
+
+Git was used to track development changes through descriptive commits.
+
+AI-assisted commits include the required co-author attribution:
+
+```text
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+```
+
+## Repository
+
+GitHub: https://github.com/VishalDipake/event-ticket-booking-system

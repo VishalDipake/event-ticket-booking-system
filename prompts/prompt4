@@ -1,0 +1,151 @@
+Start Task 3: Event Management API.
+
+First inspect the existing project, README, authentication implementation, middleware, error handling, database configuration, and tests. Reuse existing conventions. Do not rewrite Task 1 or Task 2.
+
+Follow strict TDD.
+
+PHASE 1 — RED:
+Write meaningful integration tests first using Jest, Supertest, and the real dedicated MongoDB test database.
+
+Cover:
+- Admin can create an event.
+- Normal users cannot create, update, or delete events (403).
+- Unauthenticated users cannot access protected admin operations (401).
+- Event code must be unique.
+- Missing required fields are rejected.
+- Past event dates are rejected.
+- Seat counts must be positive integers.
+- Admin can update an event.
+- Admin can delete an event.
+- Users can list upcoming events.
+- Users can search events.
+- Invalid event IDs return appropriate errors.
+- Available seats and total seats remain consistent when event details are updated.
+
+For admin tests, create a normal test user and promote that user to admin directly in the test database. Do not add public admin registration or an admin-creation API.
+
+PHASE 2 — GREEN:
+Implement the minimum required code to pass the tests.
+
+Use:
+- Existing Express and Mongoose setup.
+- Event model.
+- Event service.
+- Event controller.
+- Event routes.
+- Existing authentication and authorization middleware.
+- Consistent validation and error handling.
+
+Important business rules:
+- Event codes must have a database-level unique constraint.
+- Reject past event dates.
+- Validate seat counts as positive integers.
+- Prevent available seats from exceeding total seats.
+- Do not allow ordinary users to perform admin operations.
+- Do not expose internal errors or sensitive information.
+
+PHASE 3 — REFACTOR:
+Improve code quality without changing behavior. Run the complete existing test suite, including Task 1 and Task 2 tests.
+
+GIT:
+- Commit RED tests separately.
+- Commit GREEN implementation separately.
+- Include this trailer in every AI-assisted commit:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+DATABASE SAFETY:
+- Use only TEST_MONGODB_URI for test operations.
+- Never delete or modify development database records.
+- Never use an in-memory database or mock database operations.
+- Never print credentials.
+
+SCOPE:
+- Backend event management only.
+- Do not implement bookings or frontend yet.
+- Do not modify existing Task 1 or Task 2 Git history.
+
+If any requirement is ambiguous or a database safety check fails, stop and report it before proceeding.
+
+At completion, report changed files, RED/GREEN commit hashes, and complete test results.
+
+
+
+
+Confirmed. Use these exact Task 3 API and schema decisions:
+
+1. Event schema:
+- name: required string
+- code: required unique string
+- date: required future date
+- venue: required string
+- description: optional string
+- totalSeats: required positive integer
+- availableSeats: required positive integer, cannot exceed totalSeats
+
+2. Routes:
+- GET /api/events — public
+- GET /api/events/:id — public
+- POST /api/events — admin only
+- PATCH /api/events/:id — admin only
+- DELETE /api/events/:id — admin only
+
+3. Search:
+- GET /api/events?search=...
+- Case-insensitive partial matching across name, code, and venue.
+
+4. Seat update rules:
+- bookedSeats = totalSeats - availableSeats.
+- If totalSeats is reduced, it must not be lower than existing bookedSeats.
+- If availableSeats is omitted, preserve its current value unless totalSeats changes require an explicit valid availability adjustment.
+- availableSeats must never exceed totalSeats.
+- All seat counts must be positive integers.
+
+Proceed with the previously specified strict TDD workflow:
+- RED integration-test commit first.
+- GREEN implementation commit second.
+- Use only the dedicated test database for tests.
+- Preserve Task 1 and Task 2 history.
+- Include the required AI co-author trailer in both commits.
+- Do not implement bookings or frontend yet.
+
+If a seat-update case is ambiguous, write the test contract explicitly before implementation rather than silently choosing behavior.
+
+
+
+
+Continue the Event Ticket Booking System assessment.
+
+Before implementing bookings, align the existing Task 3 Event API with the exact assessment requirements.
+
+**Requirements:**
+
+1. Add required `category` and `ticketPrice` fields to the Event model.
+2. Ensure the event date stores both date and time.
+3. Keep `code` unique.
+4. Implement `GET /api/events/search` with filters for:
+   - name
+   - venue
+   - category
+   - date range
+   - price range
+5. Implement `PUT /api/events/:id` for admin-only event updates.
+6. Implement `POST /api/events/:id/add-seats` for admin-only seat additions. Adding seats must increase both `totalSeats` and `availableSeats` by the supplied positive integer.
+7. Ensure `GET /api/events` returns upcoming events only.
+8. Preserve existing authentication, authorization, and error-handling conventions.
+
+**TDD and Git rules:**
+- Inspect the existing implementation before making changes.
+- Write failing tests first.
+- Commit the RED tests separately.
+- Implement the minimum required changes.
+- Commit the GREEN implementation separately.
+- Run the complete backend test suite against the dedicated real MongoDB test database.
+- Never use mocks or an in-memory database for database tests.
+- Never modify or clean the development database.
+- Include the required Codex co-author trailer in both commits.
+- Preserve all existing commits and working functionality.
+
+Do not implement booking functionality yet.
+
+First report any assessment ambiguities or conflicts with the existing implementation. Then proceed with the changes.

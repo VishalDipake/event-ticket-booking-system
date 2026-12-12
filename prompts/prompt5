@@ -1,0 +1,126 @@
+Continue the Event Ticket Booking System assessment.
+
+## Task 4 — Booking System API
+
+Implement the booking functionality required by the assessment. Inspect the existing codebase, models, services, authentication middleware, error handling, and test conventions before making changes.
+
+### Required endpoints
+
+1. `POST /api/events/:id/book`
+   - Authenticated users only.
+   - Request body: `{ "tickets": 2 }`
+   - Create a booking and deduct the requested seats.
+
+2. `GET /api/bookings/me`
+   - Authenticated users only.
+   - Return only the logged-in user's bookings.
+   - Include relevant event details.
+
+3. `POST /api/bookings/:id/cancel`
+   - Authenticated users only.
+   - Only the user who created the booking can cancel it.
+
+### Booking model
+
+Each booking must store:
+- User reference.
+- Event reference.
+- Number of tickets.
+- Ticket price at the time of booking.
+- Total price (`ticketPrice × tickets`).
+- Booking date and time.
+- Status: `confirmed` or `cancelled`.
+
+Use appropriate Mongoose references, validation, and timestamps. Preserve the original price and total when an event's ticket price changes later.
+
+### Business rules
+
+**Booking**
+- Tickets must be a whole number of at least 1.
+- Reject bookings exceeding available seats.
+- Reject bookings for events that have already started.
+- Reject invalid event IDs and nonexistent events with appropriate errors.
+- Failed bookings must not change available seats or create booking records.
+
+**Atomicity and concurrency**
+- Seat deduction and booking creation must succeed or fail together.
+- Use MongoDB transactions supported by the existing Atlas deployment.
+- Use a conditional atomic seat update so available seats can never become negative.
+- Handle concurrent booking attempts safely.
+- Do not implement a non-atomic fallback if transactions fail.
+
+**Cancellation**
+- Only the booking owner can cancel.
+- Cancellation is allowed only before the event starts.
+- Mark the booking as `cancelled`; do not delete it.
+- Restore the booking's ticket count to the event's available seats.
+- A cancelled booking cannot be cancelled again.
+- Ensure cancellation and seat restoration are atomic.
+- Prevent concurrent or repeated cancellation from restoring seats more than once.
+
+### TDD and Git requirements
+
+1. Write comprehensive failing tests before implementation.
+2. Commit the RED tests separately.
+3. Implement the minimum functionality needed to pass.
+4. Commit the GREEN implementation separately.
+5. Run the complete backend test suite.
+6. Use only the dedicated real MongoDB test database (`TEST_MONGODB_URI`).
+7. Never use an in-memory database or mock database operations.
+8. Never modify or clean the development database.
+9. Include the required Codex co-author trailer in both commits.
+10. Preserve all existing commits and functionality.
+
+### Important test cases
+
+Cover at least:
+- Successful booking and correct seat deduction.
+- Booking with 1 ticket.
+- Zero, negative, decimal, missing, and invalid ticket counts.
+- Booking more tickets than available.
+- Booking a past event.
+- Booking a nonexistent event.
+- Correct price snapshot and total price.
+- Booking history restricted to the authenticated user.
+- Successful cancellation and seat restoration.
+- Cancellation by another user.
+- Cancellation after event start.
+- Repeated cancellation.
+- Booking and cancellation transaction rollback.
+- Concurrent attempts to book the remaining seats.
+- Concurrent/repeated cancellation without duplicate seat restoration.
+
+Do not add frontend functionality or change unrelated Event API behavior.
+
+After implementation, report:
+- Files changed.
+- RED and GREEN commit hashes.
+- Full test results.
+- How transaction safety and concurrency were handled.
+- Confirmation that tests touched only the dedicated test database.
+
+
+
+Continue Task 4 from the current repository state.
+
+The RED test commit is complete:
+01c0c3e test: specify booking system API
+
+Now implement the Booking functionality to satisfy the committed tests.
+
+Important:
+- Do not modify or recreate bookings.test.js just to make tests pass.
+- Preserve all existing commits and Event API behavior.
+- Use MongoDB transactions and conditional atomic seat updates.
+- Booking creation and seat deduction must be atomic.
+- Cancellation and seat restoration must be atomic and safe against concurrent requests.
+- Use only TEST_MONGODB_URI for tests.
+- Never modify or clean the development database.
+- No mocks or in-memory database.
+- Do not add a non-transactional fallback.
+
+Run focused booking tests first, then the complete backend test suite. Investigate the earlier Atlas latency timeouts rather than hiding or weakening those tests.
+
+Commit the implementation separately with a clear feat commit message and the required Codex co-author trailer.
+
+Finally report the changed files, GREEN commit hash, full test results, transaction strategy, concurrency protection, and confirmation that only the test database was modified.

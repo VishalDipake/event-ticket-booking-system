@@ -1,0 +1,61 @@
+Act as a senior software engineer. We are building an Incubyte Event Ticket Booking System assessment.
+
+TECH STACK:
+- Node.js + Express + JavaScript (CommonJS)
+- MongoDB + Mongoose
+- Jest + Supertest
+- React + Vite + Tailwind CSS (later)
+- JWT + bcrypt
+
+IMPORTANT:
+Follow strict Red-Green-Refactor TDD. Tests must be written before implementation. Never skip tests or fabricate test results.
+
+TASK 1 — PROJECT FOUNDATION
+
+1. Inspect the existing repository. Preserve existing files and the Git repository.
+2. Create a clean backend and frontend project structure.
+3. Set up backend dependencies and Jest/Supertest.
+4. Configure environment variables and .gitignore. Never commit secrets.
+5. Create an Express application with a health-check endpoint: GET /api/health.
+6. Write the health-check test FIRST using Supertest.
+7. Demonstrate RED: run the test before implementing the endpoint and confirm it fails for the expected reason.
+8. Implement the minimum code needed.
+9. Demonstrate GREEN: rerun the test and confirm it passes.
+10. Refactor if necessary and rerun all tests.
+
+ENGINEERING REQUIREMENTS:
+- Separate app.js and server.js.
+- Keep configuration separate.
+- Use maintainable folder structure.
+- Do not connect to an in-memory database.
+- Prepare MongoDB configuration using environment variables, but do not invent credentials.
+- Add useful npm scripts for development and testing.
+- Do not implement authentication, events, bookings or frontend features yet.
+
+AI POLICY:
+I am using Codex for this assessment. Preserve the work in a form that can be accurately documented in the mandatory AI usage section. Do not fabricate conversation exports.
+
+FINAL REPORT:
+List files created, dependencies, commands to run, tests executed, actual RED/GREEN results and any remaining issues.
+
+Stop after Task 1. Do not continue without approval.
+
+
+
+Before starting Task 2, inspect the Git status and commit history.
+
+I need a proper Git history for Task 1 demonstrating TDD.
+
+If there are no existing commits:
+1. Create a foundation commit containing project configuration and test infrastructure, excluding the health endpoint implementation and health test.
+2. Add the health-check test and verify RED. Commit the test separately.
+3. Add the minimum health endpoint implementation, verify GREEN, and commit separately.
+4. Ensure every AI-assisted commit includes:
+
+Co-authored-by: OpenAI Codex <AI@users.noreply.github.com>
+
+Use accurate commit messages and do not rewrite existing history.
+
+If commits already exist, inspect them first and avoid duplicating work.
+
+Do not modify application functionality. Report the final git log and test results.

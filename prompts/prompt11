@@ -1,0 +1,118 @@
+We are continuing the Event Ticket Booking System assessment.
+
+## Task 5.6 — Admin Dashboard & Event Management
+
+First inspect the existing backend event routes, controllers, validators, models, frontend API services, routing, and test conventions. Do not modify the backend.
+
+Implement the frontend admin event management functionality using the existing backend contracts.
+
+Requirements:
+1. Admin dashboard should display existing events.
+2. Create an event using the exact fields and validation required by the backend.
+3. Edit an existing event.
+4. Delete an event with a confirmation dialog.
+5. Add seats to an existing event using the existing add-seats endpoint.
+6. Show loading, success, and useful error states.
+7. Prevent non-admin users from accessing admin functionality.
+8. Keep the UI responsive and consistent with the existing application.
+9. Add focused frontend tests for the new functionality.
+
+Important:
+- Reuse existing API services, authentication context, components, and styling conventions.
+- Do not invent or change API contracts.
+- Do not modify backend files.
+- Do not break existing booking, search, authentication, or cancellation flows.
+- Follow the existing testing conventions.
+- Run all frontend tests and the production build.
+
+Do not commit yet. At the end, report changed files, test results, build result, and any issues. Keep the implementation focused; do not refactor unrelated code.
+
+
+
+
+Implement Task 5.6 — Admin Dashboard & Event Management based on your repository analysis.
+
+### Scope
+
+Frontend only. Do not modify backend files.
+
+### Requirements
+
+1. Admin dashboard:
+   - Display upcoming events using the existing GET /api/events endpoint.
+   - Show loading, empty, error and retry states.
+   - Provide an obvious Create Event action.
+
+2. Create Event:
+   - Fields: name, code, date, venue, category, ticketPrice, totalSeats, availableSeats, description.
+   - Follow the backend validation rules.
+   - Display server validation errors.
+   - On success, refresh the event list.
+
+3. Edit Event:
+   - Allow editing existing event details.
+   - Use PATCH /api/events/:id.
+   - Send only the fields being updated.
+   - Do not allow invalid seat updates.
+
+4. Delete Event:
+   - Require confirmation.
+   - Use DELETE /api/events/:id.
+   - Handle the 204 empty response correctly.
+   - Refresh the event list after success.
+
+5. Add Seats:
+   - Accept a positive integer.
+   - Use POST /api/events/:id/add-seats with { seats }.
+   - Refresh the event list after success.
+
+6. Navigation:
+   - Show the Admin navigation link only to authenticated admin users.
+   - Preserve existing ProtectedRoute behavior.
+
+### Engineering requirements
+
+- Reuse existing apiClient, eventApi, AuthContext and reusable UI components.
+- Keep components focused and maintainable.
+- Follow existing styling and responsive design conventions.
+- Prevent duplicate submissions.
+- Show useful success and error feedback.
+- Do not introduce unnecessary dependencies.
+- Do not change existing authentication, booking, search or cancellation functionality.
+- Do not attempt to manage past events because the existing list endpoint only returns upcoming events.
+
+### Testing
+
+Write focused tests for:
+- Admin dashboard rendering.
+- Create, edit, delete and add-seats flows.
+- API request methods, URLs and payloads.
+- Validation and server errors.
+- Loading and duplicate submission behavior.
+- Admin navigation visibility.
+
+Run the complete frontend test suite and production build.
+
+Do not commit. Do not modify backend files.
+
+At completion, report changed files, tests, build result and any known limitations.
+
+
+
+Perform a strict code review of your Task 5.6 implementation.
+
+Do not modify any files.
+
+Check specifically:
+1. Create event sends the exact backend-required fields and correct data types.
+2. Edit sends only changed fields using PATCH.
+3. Seat validation correctly handles already-booked seats.
+4. Add-seats sends { seats } as a positive integer.
+5. Delete correctly handles the 204 empty response.
+6. API errors are displayed without losing form input.
+7. Duplicate submissions are prevented.
+8. Admin navigation visibility and route protection work correctly.
+9. Existing authentication, event browsing, booking and cancellation flows remain unaffected.
+10. Tests cover meaningful behavior rather than just rendering.
+
+Inspect the actual implementation and tests. Report bugs, missing edge cases and any changes needed. Do not claim something is correct without verifying the source.

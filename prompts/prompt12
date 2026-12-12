@@ -1,0 +1,15 @@
+Investigate why a newly registered user gets `401 Invalid email or password` when immediately logging in.
+
+Registration returns 201 Created, but login returns 401.
+
+Trace the complete flow:
+1. Registration controller: how email and password are received, normalized, hashed, and saved.
+2. User model: check for password hashing middleware and whether passwords could be hashed twice.
+3. Login controller: how the user is found and how `bcrypt.compare()` is used.
+4. Check whether registration and login use the same MongoDB connection and User model.
+
+Reproduce the issue with a focused automated test: register a user, then log in using the exact same credentials.
+
+Fix the actual root cause with minimal changes. Add a regression test proving registration followed by login succeeds.
+
+Do not weaken password verification, hardcode credentials, expose secrets, or modify unrelated features. Run the relevant backend tests and report the root cause and files changed.
