@@ -8,12 +8,16 @@ The project focuses on backend correctness, business-rule validation, reliable d
 
 <p align="center">
   <img src="./screenshots/login.png" width="48%" />
-  <img src="./screenshots/explore_event.png" width="48%" />
-  <img src="./screenshots/event_details.png" width="48%" />
+  <img src="./screenshots/register.png" width="48%" />
+  
 </p>
 
 <p align="center">
-  <img src="./screenshots/register.png" width="48%" />
+ <img src="./screenshots/event_details.png" width="48%" />
+ <img src="./screenshots/explore_event.png" width="48%" />
+</p>
+
+<p align="center">
   <img src="./screenshots/bookings.png" width="48%" />
   <img src="./screenshots/admin.png" width="48%" />
 </p>
