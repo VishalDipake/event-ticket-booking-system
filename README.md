@@ -4,6 +4,20 @@ A full-stack Event Ticket Booking System built as a Test-Driven Development (TDD
 
 The project focuses on backend correctness, business-rule validation, reliable database operations, automated testing, clean code, and responsible AI-assisted development.
 
+## Screenshots
+
+<p align="center">
+  <img src="./screenshots/login.png" width="48%" />
+  <img src="./screenshots/explore_event.png" width="48%" />
+  <img src="./screenshots/event_details.png" width="48%" />
+</p>
+
+<p align="center">
+  <img src="./screenshots/register.png" width="48%" />
+  <img src="./screenshots/bookings.png" width="48%" />
+  <img src="./screenshots/admin.png" width="48%" />
+</p>
+
 ## Technology Stack
 
 | Area | Technologies |
